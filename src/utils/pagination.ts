@@ -1,98 +1,168 @@
-import { MFRDocument, ParagraphBlock, SignerBlock } from '../types/mfr';
+import { MFRDocument, ParagraphBlock, SubParagraph, SignerBlock } from '../types/mfr';
+
+export interface PageParagraphItem {
+  originalIndex: number;
+  id: string;
+  title: string;
+  text: string;
+  subparagraphs: {
+    subparagraph: SubParagraph;
+    originalSubIndex: number;
+  }[];
+  isContinuation?: boolean;
+}
 
 export interface MFRPageData {
   pageNumber: number;
   totalPages: number;
   isFirstPage: boolean;
   isLastPage: boolean;
-  paragraphs: {
-    paragraph: ParagraphBlock;
-    originalIndex: number;
-  }[];
+  paragraphItems: PageParagraphItem[];
   signers: SignerBlock[];
 }
 
 /**
- * Estimates text height/lines to accurately split MFR content across standard 8.5" x 11" pages
- * following AFH 33-337 Tongue and Quill guidelines.
+ * Estimates line count for text with ~88 characters per line (Times New Roman 12pt with 1-inch margins).
  */
-function estimateParagraphLines(p: ParagraphBlock): number {
-  let lines = 0;
-  // Paragraph title + text lines (~80 chars per line in 12pt Times New Roman with 1in margins)
-  const fullText = `${p.title || ''} ${p.text || ''}`.trim();
-  lines += Math.max(1, Math.ceil(fullText.length / 82));
-  lines += 1; // Spacing after paragraph
-
-  // Add subparagraphs
-  if (p.subparagraphs && p.subparagraphs.length > 0) {
-    for (const sub of p.subparagraphs) {
-      const subText = `${sub.id} ${sub.title || ''} ${sub.text || ''}`.trim();
-      lines += Math.max(1, Math.ceil(subText.length / 75));
-      lines += 0.5; // Subparagraph spacing
-    }
-  }
-
-  return lines;
+function estimateTextLines(text: string, charsPerLine: number = 88): number {
+  if (!text || text.trim().length === 0) return 0;
+  return Math.max(1, Math.ceil(text.trim().length / charsPerLine));
 }
 
 /**
- * Splits an MFR document into discrete, beautifully formatted 8.5" x 11" pages.
+ * Splits an MFR document into discrete pages with granular section breaking:
+ * Paragraphs and subparagraphs flow across page breaks rather than leaving large empty gaps.
  */
 export function paginateMFRDocument(doc: MFRDocument): MFRPageData[] {
-  // Page 1 budget: ~22-26 lines of body space (due to letterhead, seals, date, memo block, references)
-  // Continuation pages budget: ~40-44 lines of body space
-  // Signature block cost: ~10 lines
-  const PAGE_1_CAPACITY = 22;
-  const CONTINUATION_PAGE_CAPACITY = 40;
-  const SIGNATURE_COST = (doc.signers && doc.signers.length > 0) ? (doc.signers.length * 6 + 4) : 6;
+  // Page 1 budget: ~32 body lines available space
+  // Continuation pages budget: ~44 body lines available space
+  // Signer block footprint: ~5 lines
+  const PAGE_1_CAPACITY = 32;
+  const CONTINUATION_PAGE_CAPACITY = 44;
+  const signersCount = doc.signers && doc.signers.length > 0 ? doc.signers.length : 1;
+  const signatureCost = signersCount * 5;
 
-  const pages: {
-    paragraphs: { paragraph: ParagraphBlock; originalIndex: number }[];
-    estimatedLines: number;
-  }[] = [
-    { paragraphs: [], estimatedLines: 0 },
-  ];
-
-  let currentPageIdx = 0;
-
-  doc.paragraphs.forEach((p, idx) => {
-    const pLines = estimateParagraphLines(p);
-    const capacity = currentPageIdx === 0 ? PAGE_1_CAPACITY : CONTINUATION_PAGE_CAPACITY;
-    const currentLines = pages[currentPageIdx].estimatedLines;
-
-    // Check if adding this paragraph exceeds page capacity (and current page is not empty)
-    if (currentLines + pLines > capacity && pages[currentPageIdx].paragraphs.length > 0) {
-      // Start a new page
-      currentPageIdx++;
-      pages.push({ paragraphs: [], estimatedLines: 0 });
+  // 1. Calculate total document lines to see if entire document fits on 1 page
+  let totalDocLines = 0;
+  doc.paragraphs.forEach((p) => {
+    const mainLines = estimateTextLines(`${p.title ? p.title + ' ' : ''}${p.text || ''}`, 88);
+    totalDocLines += Math.max(1, mainLines) + 0.8;
+    if (p.subparagraphs) {
+      p.subparagraphs.forEach((sub) => {
+        const subLines = estimateTextLines(`${sub.id} ${sub.title ? sub.title + ' ' : ''}${sub.text || ''}`, 80);
+        totalDocLines += Math.max(1, subLines) + 0.4;
+      });
     }
-
-    pages[currentPageIdx].paragraphs.push({ paragraph: p, originalIndex: idx });
-    pages[currentPageIdx].estimatedLines += pLines;
   });
 
-  // Check if signatures fit on the last page or need a dedicated continuation page (preventing orphan signatures)
-  const lastPageCapacity = currentPageIdx === 0 ? PAGE_1_CAPACITY : CONTINUATION_PAGE_CAPACITY;
-  const lastPageLines = pages[currentPageIdx].estimatedLines;
-
-  let needExtraPageForSignatures = false;
-  if (lastPageLines + SIGNATURE_COST > lastPageCapacity + 4 && pages[currentPageIdx].paragraphs.length > 1) {
-    // If the last page is overly crowded, move the last paragraph with the signature to maintain at least 2 lines of text
-    const lastP = pages[currentPageIdx].paragraphs.pop();
-    if (lastP) {
-      currentPageIdx++;
-      pages.push({ paragraphs: [lastP], estimatedLines: estimateParagraphLines(lastP.paragraph) });
-    }
+  // If the total document easily fits on 1 single page, return a single-page document
+  if (totalDocLines + signatureCost <= PAGE_1_CAPACITY + 2) {
+    return [
+      {
+        pageNumber: 1,
+        totalPages: 1,
+        isFirstPage: true,
+        isLastPage: true,
+        paragraphItems: doc.paragraphs.map((p, idx) => ({
+          originalIndex: idx,
+          id: p.id,
+          title: p.title,
+          text: p.text,
+          subparagraphs: (p.subparagraphs || []).map((sub, sIdx) => ({
+            subparagraph: sub,
+            originalSubIndex: sIdx,
+          })),
+        })),
+        signers: doc.signers,
+      },
+    ];
   }
+
+  // 2. Multi-page granular flow: Break at paragraphs AND subparagraphs to maximize page utilization
+  const pages: {
+    items: PageParagraphItem[];
+    currentLines: number;
+  }[] = [{ items: [], currentLines: 0 }];
+
+  let pageIdx = 0;
+
+  const getCapacity = (pIndex: number) => {
+    return pIndex === 0 ? PAGE_1_CAPACITY - (doc.paragraphs.length <= 3 ? signatureCost : 0) : CONTINUATION_PAGE_CAPACITY;
+  };
+
+  doc.paragraphs.forEach((p, pIdx) => {
+    const mainHeadText = `${p.title ? p.title + ' ' : ''}${p.text || ''}`;
+    const mainLines = Math.max(1, estimateTextLines(mainHeadText, 88)) + 0.8;
+    const subs = p.subparagraphs || [];
+
+    let currentCap = getCapacity(pageIdx);
+    let pageLines = pages[pageIdx].currentLines;
+
+    // Check if the main paragraph header fits on the current page
+    // (Ensure at least 3 lines of space so we don't orphan a lonely heading at the very bottom)
+    if (pageLines + mainLines > currentCap && pageLines > 0 && (currentCap - pageLines) < 3) {
+      // Advance to next page
+      pageIdx++;
+      pages.push({ items: [], currentLines: 0 });
+      currentCap = getCapacity(pageIdx);
+      pageLines = 0;
+    }
+
+    // Create paragraph entry for this page
+    const pageItem: PageParagraphItem = {
+      originalIndex: pIdx,
+      id: p.id,
+      title: p.title,
+      text: p.text,
+      subparagraphs: [],
+      isContinuation: false,
+    };
+    pages[pageIdx].items.push(pageItem);
+    pages[pageIdx].currentLines += mainLines;
+
+    // Now flow subparagraphs one by one
+    subs.forEach((sub, sIdx) => {
+      const subText = `${sub.id} ${sub.title ? sub.title + ' ' : ''}${sub.text || ''}`;
+      const subLines = Math.max(1, estimateTextLines(subText, 80)) + 0.4;
+
+      currentCap = getCapacity(pageIdx);
+      pageLines = pages[pageIdx].currentLines;
+
+      // If this subparagraph overflows the current page, split to next page
+      if (pageLines + subLines > currentCap && pages[pageIdx].items.length > 0) {
+        pageIdx++;
+        pages.push({ items: [], currentLines: 0 });
+
+        // Add a continuation entry on the new page
+        const contItem: PageParagraphItem = {
+          originalIndex: pIdx,
+          id: p.id,
+          title: p.title,
+          text: '', // Main text was already rendered on previous page
+          subparagraphs: [],
+          isContinuation: true,
+        };
+        pages[pageIdx].items.push(contItem);
+      }
+
+      // Add subparagraph to the active page item
+      const activeItem = pages[pageIdx].items[pages[pageIdx].items.length - 1];
+      activeItem.subparagraphs.push({
+        subparagraph: sub,
+        originalSubIndex: sIdx,
+      });
+      pages[pageIdx].currentLines += subLines;
+    });
+  });
 
   const totalPages = pages.length;
 
-  return pages.map((page, pIdx) => ({
-    pageNumber: pIdx + 1,
+  return pages.map((page, pNum) => ({
+    pageNumber: pNum + 1,
     totalPages,
-    isFirstPage: pIdx === 0,
-    isLastPage: pIdx === totalPages - 1,
-    paragraphs: page.paragraphs,
-    signers: pIdx === totalPages - 1 ? doc.signers : [],
+    isFirstPage: pNum === 0,
+    isLastPage: pNum === totalPages - 1,
+    paragraphItems: page.items,
+    signers: pNum === totalPages - 1 ? doc.signers : [],
   }));
 }

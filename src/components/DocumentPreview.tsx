@@ -7,7 +7,6 @@ import {
   Copy,
   Check,
   Eye,
-  FileText,
 } from 'lucide-react';
 import { MFRDocument, ParagraphBlock, SubParagraph } from '../types/mfr';
 import { formatCacName, getDoDCacTimestamp } from '../utils/formatters';
@@ -30,7 +29,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   onCopy,
   copySuccess,
 }) => {
-  const [zoom, setZoom] = useState<number>(100);
+  const [zoom, setZoom] = useState<number>(80);
   const [isEditMode, setIsEditMode] = useState<boolean>(true);
 
   const cacTimestamp = getDoDCacTimestamp();
@@ -68,13 +67,13 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   };
 
   const editableClass = isEditMode
-    ? 'hover:bg-blue-50/90 focus:bg-blue-50/90 focus:outline-none focus:ring-1 focus:ring-blue-400 rounded px-1 transition-colors'
+    ? 'hover:bg-blue-50/90 focus:bg-blue-50/90 focus:outline-none focus:ring-1 focus:ring-blue-400 rounded px-0.5 transition-colors'
     : '';
 
   return (
     <div className="flex flex-col h-full bg-slate-950 overflow-hidden select-text">
       {/* Top Toolbar */}
-      <div className="px-4 py-2 border-b border-slate-800 bg-slate-900/90 flex items-center justify-between z-10 shrink-0">
+      <div className="px-4 py-2 border-b border-slate-800 bg-slate-900/90 flex items-center justify-between z-10 shrink-0 no-print">
         <div className="flex items-center gap-2">
           <Eye className="w-4 h-4 text-blue-400" />
           <span className="text-xs font-semibold text-slate-300">
@@ -112,11 +111,11 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
             <button
-              onClick={() => setZoom(100)}
+              onClick={() => setZoom(80)}
               className="px-1.5 py-0.5 text-[10px] text-slate-400 hover:text-white hover:bg-slate-800 rounded font-medium border-l border-slate-800"
-              title="Reset Zoom"
+              title="Reset Zoom to 80%"
             >
-              100%
+              80%
             </button>
           </div>
 
@@ -166,13 +165,16 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             <div
               key={page.pageNumber}
               id={`mfr-page-${page.pageNumber}`}
-              className="mfr-sheet-page w-[816px] min-h-[1056px] bg-white text-black shadow-2xl p-[76px_96px] flex flex-col justify-between relative box-border font-serif select-text"
+              className="mfr-sheet-page w-[816px] min-h-[1056px] bg-white text-black shadow-2xl p-[68px_90px_54px_90px] flex flex-col justify-between relative box-border font-serif select-text text-left"
               style={{
                 fontFamily: '"Times New Roman", Times, serif',
+                letterSpacing: '0px',
+                wordSpacing: '0px',
+                textRendering: 'optimizeLegibility',
               }}
             >
               {/* PAGE CONTENT CONTAINER */}
-              <div className="space-y-4 text-[14.5px] leading-[21px] text-[#111111]">
+              <div className="space-y-3.5 text-[14.5px] leading-[21px] text-[#111111] text-left">
                 {/* 1. FIRST PAGE HEADER */}
                 {page.isFirstPage ? (
                   <>
@@ -256,7 +258,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                     </div>
 
                     {/* Header Block (MEMO FOR, FROM, SUBJECT, REFERENCES) */}
-                    <div className="space-y-1.5 pt-1">
+                    <div className="space-y-1.5 pt-1 text-left">
                       <div
                         contentEditable={isEditMode}
                         suppressContentEditableWarning
@@ -266,33 +268,33 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                         {doc.memoFor || 'MEMORANDUM FOR RECORD'}
                       </div>
 
-                      <div>
-                        <strong className="font-bold">FROM:</strong>&nbsp;&nbsp;
+                      <div className="flex items-baseline">
+                        <span className="font-bold min-w-[76px] inline-block">FROM:</span>
                         <span
                           contentEditable={isEditMode}
                           suppressContentEditableWarning
                           onBlur={(e) => updateField({ fromOffice: e.currentTarget.textContent || '' })}
-                          className={`${editableClass} ${!doc.fromOffice && isEditMode ? 'text-slate-400 italic font-sans text-xs' : ''}`}
+                          className={`flex-1 ${editableClass} ${!doc.fromOffice && isEditMode ? 'text-slate-400 italic font-sans text-xs' : ''}`}
                         >
                           {doc.fromOffice || (isEditMode ? '[OFFICE SYMBOL]' : '')}
                         </span>
                       </div>
 
-                      <div>
-                        <strong className="font-bold">SUBJECT:</strong>&nbsp;&nbsp;
+                      <div className="flex items-baseline">
+                        <span className="font-bold min-w-[76px] inline-block">SUBJECT:</span>
                         <span
                           contentEditable={isEditMode}
                           suppressContentEditableWarning
                           onBlur={(e) => updateField({ subject: e.currentTarget.textContent || '' })}
-                          className={`${editableClass} ${!doc.subject && isEditMode ? 'text-slate-400 italic font-sans text-xs' : ''}`}
+                          className={`flex-1 ${editableClass} ${!doc.subject && isEditMode ? 'text-slate-400 italic font-sans text-xs' : ''}`}
                         >
                           {doc.subject || (isEditMode ? '[SUBJECT LINE]' : '')}
                         </span>
                       </div>
 
                       {doc.references && doc.references.length > 0 && (
-                        <div>
-                          <strong className="font-bold">References:</strong>&nbsp;&nbsp;
+                        <div className="flex items-baseline">
+                          <span className="font-bold min-w-[76px] inline-block">References:</span>
                           <span
                             contentEditable={isEditMode}
                             suppressContentEditableWarning
@@ -301,7 +303,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                               const parsed = raw.split(',').map((r) => r.trim()).filter(Boolean);
                               updateField({ references: parsed });
                             }}
-                            className={editableClass}
+                            className={`flex-1 ${editableClass}`}
                           >
                             {doc.references.join(', ')}
                           </span>
@@ -311,7 +313,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                   </>
                 ) : (
                   /* 2. CONTINUATION PAGE HEADER (Page 2+) per AFH 33-337 */
-                  <div className="border-b border-black/20 pb-2 mb-4 text-xs font-mono text-[#444444] flex items-center justify-between">
+                  <div className="border-b border-black/20 pb-2 mb-3 text-xs font-mono text-[#444444] flex items-center justify-between text-left">
                     <div>
                       <span className="font-bold text-black">{doc.memoFor || 'MEMORANDUM FOR RECORD'}</span>
                       {doc.subject && <span className="ml-2">&middot; {doc.subject}</span>}
@@ -320,91 +322,94 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                   </div>
                 )}
 
-                {/* 3. PARAGRAPHS & SUBPARAGRAPHS ON THIS PAGE */}
-                <div className="pt-2 space-y-3.5 text-justify">
-                  {page.paragraphs.map(({ paragraph: p, originalIndex: pIdx }) => {
-                    const numPrefix = doc.paragraphs.length > 1 ? `${p.id} ` : '';
+                {/* 3. PARAGRAPHS & SUBPARAGRAPHS FLOW (Left-aligned ragged right per AFH 33-337) */}
+                <div className="pt-2 space-y-3 text-left">
+                  {page.paragraphItems.map((item, itemIdx) => {
+                    const numPrefix = doc.paragraphs.length > 1 ? `${item.id}` : '';
+                    const showMainHead = !item.isContinuation || Boolean(item.text);
 
                     return (
-                      <div key={pIdx} className="space-y-2">
-                        {/* Main Paragraph */}
-                        <div>
-                          {numPrefix && (
-                            <strong
+                      <div key={itemIdx} className="space-y-2 text-left">
+                        {/* Main Paragraph Header & Text */}
+                        {showMainHead && (
+                          <div className="text-left leading-[21px]">
+                            {numPrefix && (
+                              <span
+                                contentEditable={isEditMode}
+                                suppressContentEditableWarning
+                                onBlur={(e) =>
+                                  updateParagraph(item.originalIndex, { id: e.currentTarget.textContent?.trim() || '' })
+                                }
+                                className={`font-bold mr-2 inline-block ${editableClass}`}
+                              >
+                                {numPrefix}
+                              </span>
+                            )}
+                            {(item.title || isEditMode) && (
+                              <span
+                                contentEditable={isEditMode}
+                                suppressContentEditableWarning
+                                onBlur={(e) =>
+                                  updateParagraph(item.originalIndex, { title: e.currentTarget.textContent?.trim() || '' })
+                                }
+                                className={`font-bold mr-1.5 inline-block uppercase ${editableClass} ${!item.title && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+                              >
+                                {item.title || (isEditMode ? '[TOPIC:]' : '')}
+                              </span>
+                            )}
+                            <span
                               contentEditable={isEditMode}
                               suppressContentEditableWarning
                               onBlur={(e) =>
-                                updateParagraph(pIdx, { id: e.currentTarget.textContent || '' })
+                                updateParagraph(item.originalIndex, { text: e.currentTarget.textContent || '' })
                               }
-                              className={`font-bold ${editableClass}`}
+                              className={`inline ${editableClass} ${!item.text && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
                             >
-                              {numPrefix}
-                            </strong>
-                          )}
-                          {(p.title || isEditMode) && (
-                            <strong
-                              contentEditable={isEditMode}
-                              suppressContentEditableWarning
-                              onBlur={(e) =>
-                                updateParagraph(pIdx, { title: e.currentTarget.textContent || '' })
-                              }
-                              className={`font-bold ${editableClass} ${!p.title && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
-                            >
-                              {p.title || (isEditMode ? '[TOPIC:]' : '')}&nbsp;
-                            </strong>
-                          )}
-                          <span
-                            contentEditable={isEditMode}
-                            suppressContentEditableWarning
-                            onBlur={(e) =>
-                              updateParagraph(pIdx, { text: e.currentTarget.textContent || '' })
-                            }
-                            className={`${editableClass} ${!p.text && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
-                          >
-                            {p.text || (isEditMode ? 'Enter paragraph body text here...' : '')}
-                          </span>
-                        </div>
+                              {item.text || (isEditMode ? 'Enter paragraph body text here...' : '')}
+                            </span>
+                          </div>
+                        )}
 
-                        {/* Nested Subparagraphs */}
-                        {p.subparagraphs && p.subparagraphs.length > 0 && (
-                          <div className="pl-8 space-y-1.5">
-                            {p.subparagraphs.map((sub, subIdx) => (
-                              <div key={subIdx}>
-                                <strong
+                        {/* Subparagraphs on this page */}
+                        {item.subparagraphs && item.subparagraphs.length > 0 && (
+                          <div className="pl-8 space-y-1.5 text-left">
+                            {item.subparagraphs.map(({ subparagraph: sub, originalSubIndex: subIdx }) => (
+                              <div key={subIdx} className="text-left leading-[21px]">
+                                <span
                                   contentEditable={isEditMode}
                                   suppressContentEditableWarning
                                   onBlur={(e) =>
-                                    updateSubparagraph(pIdx, subIdx, {
-                                      id: e.currentTarget.textContent || '',
+                                    updateSubparagraph(item.originalIndex, subIdx, {
+                                      id: e.currentTarget.textContent?.trim() || '',
                                     })
                                   }
-                                  className={`font-bold ${editableClass}`}
+                                  className={`font-bold mr-2 inline-block ${editableClass}`}
                                 >
-                                  {sub.id}&nbsp;
-                                </strong>
+                                  {sub.id}
+                                </span>
                                 {(sub.title || isEditMode) && (
-                                  <strong
+                                  <span
                                     contentEditable={isEditMode}
                                     suppressContentEditableWarning
                                     onBlur={(e) =>
-                                      updateSubparagraph(pIdx, subIdx, {
-                                        title: e.currentTarget.textContent || '',
+                                      updateSubparagraph(item.originalIndex, subIdx, {
+                                        title: e.currentTarget.textContent?.trim() || '',
                                       })
                                     }
-                                    className={`font-bold ${editableClass} ${!sub.title && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+                                    className={`font-bold mr-1.5 inline-block ${editableClass} ${!sub.title && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
                                   >
-                                    {sub.title || (isEditMode ? '[Sub-topic.]' : '')}&nbsp;
-                                  </strong>
+                                    {sub.title || (isEditMode ? '[Sub-topic.]' : '')}
+                                  </span>
                                 )}
                                 <span
                                   contentEditable={isEditMode}
                                   suppressContentEditableWarning
                                   onBlur={(e) =>
-                                    updateSubparagraph(pIdx, subIdx, {
+                                    updateSubparagraph(item.originalIndex, subIdx, {
                                       text: e.currentTarget.textContent || '',
                                     })
                                   }
-                                  className={`${editableClass} ${!sub.text && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
+                                  className={`inline ${editableClass} ${!sub.text && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
                                 >
                                   {sub.text || (isEditMode ? 'Enter subparagraph text...' : '')}
                                 </span>
@@ -419,14 +424,14 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
                 {/* 4. SIGNATURE FOOTERS (Only rendered on the final page) */}
                 {page.isLastPage && page.signers.length > 0 && (
-                  <div className="pt-6 space-y-6 break-inside-avoid">
+                  <div className="pt-4 space-y-4 break-inside-avoid text-left">
                     {page.signers.map((signer, sIdx) => {
                       const cleanCac = signer.name ? formatCacName(signer.name) : 'FIRST.M.LAST';
 
                       return (
                         <div
                           key={signer.id || sIdx}
-                          className="grid grid-cols-[1fr_310px] items-start break-inside-avoid"
+                          className="grid grid-cols-[1fr_310px] items-start break-inside-avoid text-left"
                         >
                           <div />
                           <div className="space-y-1 text-left">
@@ -499,7 +504,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               </div>
 
               {/* 5. RUNNING FOOTER ON EVERY PAGE (Motto & Page Counter) */}
-              <div className="mt-8 pt-4 border-t-0 flex items-center justify-between text-[11px] shrink-0 select-none">
+              <div className="mt-6 pt-3 border-t-0 flex items-center justify-between text-[11px] shrink-0 select-none">
                 <div className="w-16" />
                 <div
                   contentEditable={isEditMode}

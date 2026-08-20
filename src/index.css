@@ -43,65 +43,74 @@
   animation: fadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Multi-Page AFH 33-337 Print Styles for Native High-Fidelity Vector Print & Save to PDF */
+/* Multi-Page AFH 33-337 Clean Print Styles - Zero Blank Pages */
 @media print {
-  body, html {
-    background: #ffffff !important;
-    color: #000000 !important;
+  @page {
+    size: letter portrait;
+    margin: 0 !important;
+  }
+
+  html, body {
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
     height: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 
-  header,
-  .no-print,
-  button,
-  nav {
-    display: none !important;
+  /* Hide everything outside the document sheet preview */
+  body * {
+    visibility: hidden !important;
   }
 
-  #root,
-  main,
-  .app-container {
-    padding: 0 !important;
+  /* Make ONLY the MFR document sheet container and its descendants visible */
+  #mfr-pages-container,
+  #mfr-pages-container * {
+    visibility: visible !important;
+  }
+
+  #mfr-pages-container {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
     margin: 0 !important;
+    padding: 0 !important;
+    width: 8.5in !important;
+    transform: none !important;
     background: #ffffff !important;
     display: block !important;
   }
 
-  #mfr-pages-container {
-    transform: none !important;
-    display: block !important;
+  #mfr-pages-container > * {
     margin: 0 !important;
-    padding: 0 !important;
-    gap: 0 !important;
   }
 
   .mfr-sheet-page {
-    box-shadow: none !important;
-    margin: 0 auto !important;
-    padding: 1.0in !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    position: relative !important;
     width: 8.5in !important;
     height: 11.0in !important;
-    min-height: 11.0in !important;
     max-height: 11.0in !important;
+    min-height: 11.0in !important;
+    padding: 1.0in !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
     page-break-after: always !important;
     break-after: page !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
-    background: #ffffff !important;
-    color: #000000 !important;
+    overflow: hidden !important;
     box-sizing: border-box !important;
   }
 
   .mfr-sheet-page:last-child {
     page-break-after: auto !important;
     break-after: auto !important;
-  }
-
-  @page {
-    size: letter portrait;
-    margin: 0;
   }
 }

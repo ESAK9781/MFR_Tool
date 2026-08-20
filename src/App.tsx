@@ -213,9 +213,9 @@ export function App() {
       )}
 
       {/* Main Split Layout: Left Editor, Right Live Preview */}
-      <main className="flex-1 grid grid-cols-1 lg:grid-cols-[460px_1fr] xl:grid-cols-[500px_1fr] overflow-hidden no-print">
+      <main className="flex-1 grid grid-cols-1 lg:grid-cols-[460px_1fr] xl:grid-cols-[500px_1fr] overflow-hidden">
         {/* Left Side: Editor Panel */}
-        <section className="h-[calc(100vh-53px)] overflow-hidden">
+        <section className="h-[calc(100vh-53px)] overflow-hidden no-print">
           <EditorPanel
             document={doc}
             onChangeDocument={setDoc}

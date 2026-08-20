@@ -9,14 +9,15 @@ export function printDocument(): void {
 }
 
 /**
- * Captures all rendered MFR sheet pages and compiles a high-resolution, uncompressed multi-page PDF.
+ * Converts the live preview sheet pages directly to an official high-resolution PDF document.
  */
 export async function downloadPdfFromElement(
   _ignoredElementId: string,
   filename: string = 'USAF_MFR_Document.pdf'
 ): Promise<void> {
-  // Find all rendered MFR page elements on the canvas
+  const pagesContainer = document.getElementById('mfr-pages-container');
   const pageElements = document.querySelectorAll<HTMLElement>('.mfr-sheet-page');
+
   if (!pageElements || pageElements.length === 0) {
     throw new Error('No MFR document pages found to export.');
   }
@@ -32,25 +33,57 @@ export async function downloadPdfFromElement(
   const pdfWidth = pdf.internal.pageSize.getWidth();
   const pdfHeight = pdf.internal.pageSize.getHeight();
 
-  for (let i = 0; i < pageElements.length; i++) {
-    const pageEl = pageElements[i];
-
-    if (i > 0) {
-      pdf.addPage('letter', 'portrait');
-    }
-
-    // High scale (3.0) for crisp, professional military vector-like text
-    const canvas = await html2canvas(pageEl, {
-      scale: 3.0,
-      useCORS: true,
-      logging: false,
-      backgroundColor: '#ffffff',
-      windowWidth: 1400,
-    });
-
-    const imgData = canvas.toDataURL('image/png');
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+  // Temporarily reset container zoom scale so html2canvas captures at exact 1:1 preview geometry
+  const originalTransform = pagesContainer ? pagesContainer.style.transform : '';
+  if (pagesContainer) {
+    pagesContainer.style.transform = 'none';
   }
 
-  pdf.save(filename.endsWith('.pdf') ? filename : `${filename}.pdf`);
+  try {
+    for (let i = 0; i < pageElements.length; i++) {
+      const pageEl = pageElements[i];
+
+      if (i > 0) {
+        pdf.addPage('letter', 'portrait');
+      }
+
+      // High-resolution canvas capture directly from the live preview DOM
+      const canvas = await html2canvas(pageEl, {
+        scale: 2.0, // 2x for sharp 300DPI-like crisp vector appearance
+        useCORS: true,
+        allowTaint: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: 1200,
+        onclone: (clonedDoc) => {
+          // Remove edit highlights and contenteditable in the exported PDF snapshot
+          clonedDoc.querySelectorAll('[contenteditable]').forEach((el) => {
+            el.removeAttribute('contenteditable');
+          });
+          clonedDoc.querySelectorAll('.hover\\:bg-blue-50\\/90').forEach((el) => {
+            el.classList.remove(
+              'hover:bg-blue-50/90',
+              'focus:bg-blue-50/90',
+              'focus:outline-none',
+              'focus:ring-1',
+              'focus:ring-blue-400'
+            );
+          });
+        },
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+    }
+
+    const cleanFilename = filename.endsWith('.pdf') ? filename : `${filename}.pdf`;
+    pdf.save(cleanFilename);
+  } finally {
+    // Restore the user's preview zoom transform
+    if (pagesContainer) {
+      pagesContainer.style.transform = originalTransform;
+    }
+  }
 }
