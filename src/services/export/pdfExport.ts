@@ -1,6 +1,5 @@
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import { MFRDocument } from '../../types/mfr';
 
 /**
  * Triggers native high-fidelity browser print dialog formatted for 8.5x11 letter
@@ -10,72 +9,47 @@ export function printDocument(): void {
 }
 
 /**
- * Captures the preview DOM element and compiles a high-resolution PDF download
+ * Captures all rendered MFR sheet pages and compiles a high-resolution, uncompressed multi-page PDF.
  */
-export async function downloadPdfFromElement(elementId: string, filename: string = 'USAF_MFR_Document.pdf'): Promise<void> {
-  const element = document.getElementById(elementId);
-  if (!element) {
-    throw new Error(`Element with id "${elementId}" not found for PDF export.`);
+export async function downloadPdfFromElement(
+  _ignoredElementId: string,
+  filename: string = 'USAF_MFR_Document.pdf'
+): Promise<void> {
+  // Find all rendered MFR page elements on the canvas
+  const pageElements = document.querySelectorAll<HTMLElement>('.mfr-sheet-page');
+  if (!pageElements || pageElements.length === 0) {
+    throw new Error('No MFR document pages found to export.');
   }
 
-  // Create canvas with high scale for crisp vector-like text
-  const canvas = await html2canvas(element, {
-    scale: 2.5,
-    useCORS: true,
-    logging: false,
-    backgroundColor: '#ffffff',
-  });
-
-  const imgData = canvas.toDataURL('image/png');
-  
   // Standard US Letter dimensions in mm: 215.9 x 279.4 (8.5" x 11")
   const pdf = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
     format: 'letter',
+    compress: true,
   });
 
   const pdfWidth = pdf.internal.pageSize.getWidth();
   const pdfHeight = pdf.internal.pageSize.getHeight();
 
-  const canvasWidth = canvas.width;
-  const canvasHeight = canvas.height;
-  const pageHeightPx = (canvasWidth / pdfWidth) * pdfHeight;
+  for (let i = 0; i < pageElements.length; i++) {
+    const pageEl = pageElements[i];
 
-  let renderedHeight = 0;
-  let pageIndex = 0;
-
-  while (renderedHeight < canvasHeight) {
-    if (pageIndex > 0) {
-      pdf.addPage();
+    if (i > 0) {
+      pdf.addPage('letter', 'portrait');
     }
 
-    const currentCanvas = document.createElement('canvas');
-    currentCanvas.width = canvasWidth;
-    currentCanvas.height = Math.min(pageHeightPx, canvasHeight - renderedHeight);
+    // High scale (3.0) for crisp, professional military vector-like text
+    const canvas = await html2canvas(pageEl, {
+      scale: 3.0,
+      useCORS: true,
+      logging: false,
+      backgroundColor: '#ffffff',
+      windowWidth: 1400,
+    });
 
-    const ctx = currentCanvas.getContext('2d');
-    if (ctx) {
-      ctx.drawImage(
-        canvas,
-        0,
-        renderedHeight,
-        canvasWidth,
-        currentCanvas.height,
-        0,
-        0,
-        canvasWidth,
-        currentCanvas.height
-      );
-    }
-
-    const pageImgData = currentCanvas.toDataURL('image/png');
-    const imgHeightMm = (currentCanvas.height * pdfWidth) / canvasWidth;
-
-    pdf.addImage(pageImgData, 'PNG', 0, 0, pdfWidth, imgHeightMm);
-
-    renderedHeight += pageHeightPx;
-    pageIndex++;
+    const imgData = canvas.toDataURL('image/png');
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
   }
 
   pdf.save(filename.endsWith('.pdf') ? filename : `${filename}.pdf`);

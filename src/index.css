@@ -43,7 +43,7 @@
   animation: fadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Print Styles for Native High-Fidelity Vector Print / Save to PDF */
+/* Multi-Page AFH 33-337 Print Styles for Native High-Fidelity Vector Print & Save to PDF */
 @media print {
   body, html {
     background: #ffffff !important;
@@ -67,16 +67,37 @@
     padding: 0 !important;
     margin: 0 !important;
     background: #ffffff !important;
+    display: block !important;
   }
 
-  #mfr-document-sheet {
+  #mfr-pages-container {
+    transform: none !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .mfr-sheet-page {
     box-shadow: none !important;
     margin: 0 auto !important;
-    padding: 0.8in 1.0in !important;
+    padding: 1.0in !important;
     width: 8.5in !important;
+    height: 11.0in !important;
     min-height: 11.0in !important;
+    max-height: 11.0in !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
     background: #ffffff !important;
     color: #000000 !important;
+    box-sizing: border-box !important;
+  }
+
+  .mfr-sheet-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
   }
 
   @page {

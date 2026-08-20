@@ -7,8 +7,7 @@ Transform this input into a formal USAF Memorandum For Record (MFR) adhering str
 CRITICAL INSTRUCTIONS ON ACRONYMS & TERMINOLOGY:
 1. DO NOT attempt to guess, define, or expand acronyms.
 2. DO NOT write out what you think an acronym stands for.
-3. LEAVE ALL ACRONYMS EXACTLY AS WRITTEN in the input (e.g., C1C, C4C, AFCWI, UFAC, Sq/CC, MPF, PCS, DSN, NMF, AMI, AMT, CW, DAF).
-4. Respect specified terminology rules (e.g. if the draft notes that "Commander and Medical Liaison are both positions and will be referred to with 'the'", follow that strictly).
+3. LEAVE ALL ACRONYMS EXACTLY AS WRITTEN in the input.
 
 STRUCTURAL & TONE RULES:
 1. HEADER:
@@ -25,6 +24,7 @@ STRUCTURAL & TONE RULES:
    - Active voice, authoritative, and professional.
    - Formal military writing. No first-person ('I', 'we', 'our').
    - Extremely well-organized into logical groupings.
+   - Ensure you do not drop any of the users original meaning. Every detail in the rough draft should be reflected in the final draft.
 5. NO MARKDOWN ASTERISKS AROUND HEADERS OR TITLES in the raw fields (the rendering engine handles styling).
 6. NO SIGNATURES: Do not generate signature blocks in the body text (signature blocks are handled programmatically).
 

@@ -7,9 +7,11 @@ import {
   Copy,
   Check,
   Eye,
+  FileText,
 } from 'lucide-react';
 import { MFRDocument, ParagraphBlock, SubParagraph } from '../types/mfr';
 import { formatCacName, getDoDCacTimestamp } from '../utils/formatters';
+import { paginateMFRDocument, MFRPageData } from '../utils/pagination';
 
 interface DocumentPreviewProps {
   document: MFRDocument;
@@ -32,6 +34,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   const [isEditMode, setIsEditMode] = useState<boolean>(true);
 
   const cacTimestamp = getDoDCacTimestamp();
+  const pages: MFRPageData[] = paginateMFRDocument(doc);
 
   const updateField = (fields: Partial<MFRDocument>) => {
     onChangeDocument({
@@ -77,8 +80,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           <span className="text-xs font-semibold text-slate-300">
             Live AFH 33-337 Sheet
           </span>
-          <span className="text-[10px] text-slate-500 font-mono hidden sm:inline">
-            (8.5" &times; 11")
+          <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">
+            ({pages.length} {pages.length === 1 ? 'Page' : 'Pages'})
           </span>
           {isEditMode && (
             <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded font-medium hidden md:inline">
@@ -135,7 +138,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           <button
             onClick={onPrint}
             className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md border border-slate-700 transition"
-            title="Print or Save PDF"
+            title="Print or Save PDF (Ctrl+P)"
           >
             <Printer className="w-3.5 h-3.5 text-slate-300" />
             <span className="hidden md:inline">Print</span>
@@ -153,353 +156,372 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
       </div>
 
       {/* Document Canvas Container */}
-      <div className="flex-1 overflow-auto p-4 sm:p-8 flex justify-center items-start bg-slate-950">
+      <div className="flex-1 overflow-auto p-4 sm:p-8 flex flex-col items-center bg-slate-950 space-y-8">
         <div
+          id="mfr-pages-container"
           style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'top center' }}
-          className="transition-transform duration-100 ease-out"
+          className="flex flex-col items-center space-y-8 transition-transform duration-100 ease-out"
         >
-          {/* Official AFH 33-337 Document Sheet */}
-          <div
-            id="mfr-document-sheet"
-            className="w-[816px] min-h-[1056px] bg-white text-black shadow-2xl p-[76px_96px] flex flex-col justify-between relative box-border font-serif select-text"
-            style={{
-              fontFamily: '"Times New Roman", Times, serif',
-            }}
-          >
-            {/* Main Sheet Content */}
-            <div className="space-y-4 text-[14.5px] leading-[19px] text-[#111111]">
-              {/* 1. Header Table with Dual Seals */}
-              <div className="grid grid-cols-[86px_1fr_86px] items-center gap-4 border-b-0 pb-2">
-                {/* Left Seal */}
-                <div className="flex items-center justify-start h-[86px]">
-                  {doc.leftSealUrl && (
-                    <img
-                      src={doc.leftSealUrl}
-                      alt="Left Seal"
-                      className="max-h-[86px] max-w-[86px] object-contain"
-                    />
-                  )}
-                </div>
+          {pages.map((page) => (
+            <div
+              key={page.pageNumber}
+              id={`mfr-page-${page.pageNumber}`}
+              className="mfr-sheet-page w-[816px] min-h-[1056px] bg-white text-black shadow-2xl p-[76px_96px] flex flex-col justify-between relative box-border font-serif select-text"
+              style={{
+                fontFamily: '"Times New Roman", Times, serif',
+              }}
+            >
+              {/* PAGE CONTENT CONTAINER */}
+              <div className="space-y-4 text-[14.5px] leading-[21px] text-[#111111]">
+                {/* 1. FIRST PAGE HEADER */}
+                {page.isFirstPage ? (
+                  <>
+                    {/* Header Table with Dual Seals */}
+                    <div className="grid grid-cols-[86px_1fr_86px] items-center gap-4 border-b-0 pb-2">
+                      {/* Left Seal */}
+                      <div className="flex items-center justify-start h-[86px]">
+                        {doc.leftSealUrl && (
+                          <img
+                            src={doc.leftSealUrl}
+                            alt="Left Seal"
+                            className="max-h-[86px] max-w-[86px] object-contain"
+                          />
+                        )}
+                      </div>
 
-                {/* Centered Department Titles */}
-                <div
-                  className="text-center space-y-0.5"
-                  style={{
-                    color: '#2b5490',
-                    fontFamily: 'Helvetica, Arial, sans-serif',
-                  }}
-                >
-                  <div
-                    contentEditable={isEditMode}
-                    suppressContentEditableWarning
-                    onBlur={(e) => updateField({ orgTitle: e.currentTarget.textContent || '' })}
-                    className={`font-bold text-[15.5px] tracking-wide leading-tight uppercase ${editableClass}`}
-                  >
-                    {doc.orgTitle || (isEditMode ? 'DEPARTMENT OF THE AIR FORCE' : '')}
-                  </div>
-                  {(doc.unitLine1 || isEditMode) && (
-                    <div
-                      contentEditable={isEditMode}
-                      suppressContentEditableWarning
-                      onBlur={(e) => updateField({ unitLine1: e.currentTarget.textContent || '' })}
-                      className={`font-bold text-[12.5px] tracking-wide leading-tight uppercase ${editableClass} ${
-                        !doc.unitLine1 && isEditMode ? 'text-slate-400 italic font-normal' : ''
-                      }`}
-                    >
-                      {doc.unitLine1 || (isEditMode ? 'UNIT / ORGANIZATION' : '')}
+                      {/* Centered Department Titles */}
+                      <div
+                        className="text-center space-y-0.5"
+                        style={{
+                          color: '#2b5490',
+                          fontFamily: 'Helvetica, Arial, sans-serif',
+                        }}
+                      >
+                        <div
+                          contentEditable={isEditMode}
+                          suppressContentEditableWarning
+                          onBlur={(e) => updateField({ orgTitle: e.currentTarget.textContent || '' })}
+                          className={`font-bold text-[15.5px] tracking-wide leading-tight uppercase ${editableClass}`}
+                        >
+                          {doc.orgTitle || (isEditMode ? 'DEPARTMENT OF THE AIR FORCE' : '')}
+                        </div>
+                        {(doc.unitLine1 || isEditMode) && (
+                          <div
+                            contentEditable={isEditMode}
+                            suppressContentEditableWarning
+                            onBlur={(e) => updateField({ unitLine1: e.currentTarget.textContent || '' })}
+                            className={`font-bold text-[12.5px] tracking-wide leading-tight uppercase ${editableClass} ${
+                              !doc.unitLine1 && isEditMode ? 'text-slate-400 italic font-normal' : ''
+                            }`}
+                          >
+                            {doc.unitLine1 || (isEditMode ? 'UNIT / ORGANIZATION' : '')}
+                          </div>
+                        )}
+                        {(doc.unitLine2 || isEditMode) && (
+                          <div
+                            contentEditable={isEditMode}
+                            suppressContentEditableWarning
+                            onBlur={(e) => updateField({ unitLine2: e.currentTarget.textContent || '' })}
+                            className={`font-bold text-[12.5px] tracking-wide leading-tight uppercase ${editableClass} ${
+                              !doc.unitLine2 && isEditMode ? 'text-slate-400 italic font-normal' : ''
+                            }`}
+                          >
+                            {doc.unitLine2 || (isEditMode ? 'BASE / LOCATION' : '')}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Right Seal */}
+                      <div className="flex items-center justify-end h-[86px]">
+                        {doc.rightSealUrl && (
+                          <img
+                            src={doc.rightSealUrl}
+                            alt="Right Seal"
+                            className="max-h-[86px] max-w-[86px] object-contain"
+                          />
+                        )}
+                      </div>
                     </div>
-                  )}
-                  {(doc.unitLine2 || isEditMode) && (
-                    <div
-                      contentEditable={isEditMode}
-                      suppressContentEditableWarning
-                      onBlur={(e) => updateField({ unitLine2: e.currentTarget.textContent || '' })}
-                      className={`font-bold text-[12.5px] tracking-wide leading-tight uppercase ${editableClass} ${
-                        !doc.unitLine2 && isEditMode ? 'text-slate-400 italic font-normal' : ''
-                      }`}
-                    >
-                      {doc.unitLine2 || (isEditMode ? 'BASE / LOCATION' : '')}
+
+                    {/* Date Line (Right-aligned) */}
+                    <div className="text-right text-[14.5px] pt-1 pb-2">
+                      <span
+                        contentEditable={isEditMode}
+                        suppressContentEditableWarning
+                        onBlur={(e) => updateField({ dateStr: e.currentTarget.textContent || '' })}
+                        className={editableClass}
+                      >
+                        {doc.dateStr}
+                      </span>
                     </div>
-                  )}
-                </div>
 
-                {/* Right Seal */}
-                <div className="flex items-center justify-end h-[86px]">
-                  {doc.rightSealUrl && (
-                    <img
-                      src={doc.rightSealUrl}
-                      alt="Right Seal"
-                      className="max-h-[86px] max-w-[86px] object-contain"
-                    />
-                  )}
-                </div>
-              </div>
+                    {/* Header Block (MEMO FOR, FROM, SUBJECT, REFERENCES) */}
+                    <div className="space-y-1.5 pt-1">
+                      <div
+                        contentEditable={isEditMode}
+                        suppressContentEditableWarning
+                        onBlur={(e) => updateField({ memoFor: e.currentTarget.textContent || '' })}
+                        className={`font-bold text-[14.5px] uppercase tracking-wide inline-block ${editableClass}`}
+                      >
+                        {doc.memoFor || 'MEMORANDUM FOR RECORD'}
+                      </div>
 
-              {/* 2. Date Line (Right-aligned) */}
-              <div className="text-right text-[14.5px] pt-1 pb-2">
-                <span
-                  contentEditable={isEditMode}
-                  suppressContentEditableWarning
-                  onBlur={(e) => updateField({ dateStr: e.currentTarget.textContent || '' })}
-                  className={editableClass}
-                >
-                  {doc.dateStr}
-                </span>
-              </div>
-
-              {/* 3. Header Block */}
-              <div className="space-y-1.5 pt-1">
-                <div
-                  contentEditable={isEditMode}
-                  suppressContentEditableWarning
-                  onBlur={(e) => updateField({ memoFor: e.currentTarget.textContent || '' })}
-                  className={`font-bold text-[14.5px] uppercase tracking-wide inline-block ${editableClass}`}
-                >
-                  {doc.memoFor || 'MEMORANDUM FOR RECORD'}
-                </div>
-
-                <div>
-                  <strong className="font-bold">FROM:</strong>&nbsp;&nbsp;
-                  <span
-                    contentEditable={isEditMode}
-                    suppressContentEditableWarning
-                    onBlur={(e) => updateField({ fromOffice: e.currentTarget.textContent || '' })}
-                    className={`${editableClass} ${!doc.fromOffice && isEditMode ? 'text-slate-400 italic font-sans text-xs' : ''}`}
-                  >
-                    {doc.fromOffice || (isEditMode ? '[OFFICE SYMBOL]' : '')}
-                  </span>
-                </div>
-
-                <div>
-                  <strong className="font-bold">SUBJECT:</strong>&nbsp;&nbsp;
-                  <span
-                    contentEditable={isEditMode}
-                    suppressContentEditableWarning
-                    onBlur={(e) => updateField({ subject: e.currentTarget.textContent || '' })}
-                    className={`${editableClass} ${!doc.subject && isEditMode ? 'text-slate-400 italic font-sans text-xs' : ''}`}
-                  >
-                    {doc.subject || (isEditMode ? '[SUBJECT LINE]' : '')}
-                  </span>
-                </div>
-
-                {doc.references && doc.references.length > 0 && (
-                  <div>
-                    <strong className="font-bold">References:</strong>&nbsp;&nbsp;
-                    <span
-                      contentEditable={isEditMode}
-                      suppressContentEditableWarning
-                      onBlur={(e) => {
-                        const raw = e.currentTarget.textContent || '';
-                        const parsed = raw.split(',').map((r) => r.trim()).filter(Boolean);
-                        updateField({ references: parsed });
-                      }}
-                      className={editableClass}
-                    >
-                      {doc.references.join(', ')}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* 4. Paragraphs and Subparagraphs */}
-              <div className="pt-2 space-y-3 text-justify">
-                {doc.paragraphs.map((p, pIdx) => {
-                  const numPrefix = doc.paragraphs.length > 1 ? `${p.id} ` : '';
-
-                  return (
-                    <div key={pIdx} className="space-y-2">
-                      {/* Main Paragraph */}
                       <div>
-                        {numPrefix && (
-                          <strong
-                            contentEditable={isEditMode}
-                            suppressContentEditableWarning
-                            onBlur={(e) =>
-                              updateParagraph(pIdx, { id: e.currentTarget.textContent || '' })
-                            }
-                            className={`font-bold ${editableClass}`}
-                          >
-                            {numPrefix}
-                          </strong>
-                        )}
-                        {(p.title || isEditMode) && (
-                          <strong
-                            contentEditable={isEditMode}
-                            suppressContentEditableWarning
-                            onBlur={(e) =>
-                              updateParagraph(pIdx, { title: e.currentTarget.textContent || '' })
-                            }
-                            className={`font-bold ${editableClass} ${!p.title && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
-                          >
-                            {p.title || (isEditMode ? '[TOPIC:]' : '')}&nbsp;
-                          </strong>
-                        )}
+                        <strong className="font-bold">FROM:</strong>&nbsp;&nbsp;
                         <span
                           contentEditable={isEditMode}
                           suppressContentEditableWarning
-                          onBlur={(e) =>
-                            updateParagraph(pIdx, { text: e.currentTarget.textContent || '' })
-                          }
-                          className={`${editableClass} ${!p.text && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
+                          onBlur={(e) => updateField({ fromOffice: e.currentTarget.textContent || '' })}
+                          className={`${editableClass} ${!doc.fromOffice && isEditMode ? 'text-slate-400 italic font-sans text-xs' : ''}`}
                         >
-                          {p.text || (isEditMode ? 'Enter paragraph body text here...' : '')}
+                          {doc.fromOffice || (isEditMode ? '[OFFICE SYMBOL]' : '')}
                         </span>
                       </div>
 
-                      {/* Nested Subparagraphs */}
-                      {p.subparagraphs && p.subparagraphs.length > 0 && (
-                        <div className="pl-8 space-y-1.5">
-                          {p.subparagraphs.map((sub, subIdx) => (
-                            <div key={subIdx}>
-                              <strong
-                                contentEditable={isEditMode}
-                                suppressContentEditableWarning
-                                onBlur={(e) =>
-                                  updateSubparagraph(pIdx, subIdx, {
-                                    id: e.currentTarget.textContent || '',
-                                  })
-                                }
-                                className={`font-bold ${editableClass}`}
-                              >
-                                {sub.id}&nbsp;
-                              </strong>
-                              {(sub.title || isEditMode) && (
+                      <div>
+                        <strong className="font-bold">SUBJECT:</strong>&nbsp;&nbsp;
+                        <span
+                          contentEditable={isEditMode}
+                          suppressContentEditableWarning
+                          onBlur={(e) => updateField({ subject: e.currentTarget.textContent || '' })}
+                          className={`${editableClass} ${!doc.subject && isEditMode ? 'text-slate-400 italic font-sans text-xs' : ''}`}
+                        >
+                          {doc.subject || (isEditMode ? '[SUBJECT LINE]' : '')}
+                        </span>
+                      </div>
+
+                      {doc.references && doc.references.length > 0 && (
+                        <div>
+                          <strong className="font-bold">References:</strong>&nbsp;&nbsp;
+                          <span
+                            contentEditable={isEditMode}
+                            suppressContentEditableWarning
+                            onBlur={(e) => {
+                              const raw = e.currentTarget.textContent || '';
+                              const parsed = raw.split(',').map((r) => r.trim()).filter(Boolean);
+                              updateField({ references: parsed });
+                            }}
+                            className={editableClass}
+                          >
+                            {doc.references.join(', ')}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  /* 2. CONTINUATION PAGE HEADER (Page 2+) per AFH 33-337 */
+                  <div className="border-b border-black/20 pb-2 mb-4 text-xs font-mono text-[#444444] flex items-center justify-between">
+                    <div>
+                      <span className="font-bold text-black">{doc.memoFor || 'MEMORANDUM FOR RECORD'}</span>
+                      {doc.subject && <span className="ml-2">&middot; {doc.subject}</span>}
+                    </div>
+                    <div>Page {page.pageNumber} of {page.totalPages}</div>
+                  </div>
+                )}
+
+                {/* 3. PARAGRAPHS & SUBPARAGRAPHS ON THIS PAGE */}
+                <div className="pt-2 space-y-3.5 text-justify">
+                  {page.paragraphs.map(({ paragraph: p, originalIndex: pIdx }) => {
+                    const numPrefix = doc.paragraphs.length > 1 ? `${p.id} ` : '';
+
+                    return (
+                      <div key={pIdx} className="space-y-2">
+                        {/* Main Paragraph */}
+                        <div>
+                          {numPrefix && (
+                            <strong
+                              contentEditable={isEditMode}
+                              suppressContentEditableWarning
+                              onBlur={(e) =>
+                                updateParagraph(pIdx, { id: e.currentTarget.textContent || '' })
+                              }
+                              className={`font-bold ${editableClass}`}
+                            >
+                              {numPrefix}
+                            </strong>
+                          )}
+                          {(p.title || isEditMode) && (
+                            <strong
+                              contentEditable={isEditMode}
+                              suppressContentEditableWarning
+                              onBlur={(e) =>
+                                updateParagraph(pIdx, { title: e.currentTarget.textContent || '' })
+                              }
+                              className={`font-bold ${editableClass} ${!p.title && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+                            >
+                              {p.title || (isEditMode ? '[TOPIC:]' : '')}&nbsp;
+                            </strong>
+                          )}
+                          <span
+                            contentEditable={isEditMode}
+                            suppressContentEditableWarning
+                            onBlur={(e) =>
+                              updateParagraph(pIdx, { text: e.currentTarget.textContent || '' })
+                            }
+                            className={`${editableClass} ${!p.text && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
+                          >
+                            {p.text || (isEditMode ? 'Enter paragraph body text here...' : '')}
+                          </span>
+                        </div>
+
+                        {/* Nested Subparagraphs */}
+                        {p.subparagraphs && p.subparagraphs.length > 0 && (
+                          <div className="pl-8 space-y-1.5">
+                            {p.subparagraphs.map((sub, subIdx) => (
+                              <div key={subIdx}>
                                 <strong
                                   contentEditable={isEditMode}
                                   suppressContentEditableWarning
                                   onBlur={(e) =>
                                     updateSubparagraph(pIdx, subIdx, {
-                                      title: e.currentTarget.textContent || '',
+                                      id: e.currentTarget.textContent || '',
                                     })
                                   }
-                                  className={`font-bold ${editableClass} ${!sub.title && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+                                  className={`font-bold ${editableClass}`}
                                 >
-                                  {sub.title || (isEditMode ? '[Sub-topic.]' : '')}&nbsp;
+                                  {sub.id}&nbsp;
                                 </strong>
-                              )}
-                              <span
+                                {(sub.title || isEditMode) && (
+                                  <strong
+                                    contentEditable={isEditMode}
+                                    suppressContentEditableWarning
+                                    onBlur={(e) =>
+                                      updateSubparagraph(pIdx, subIdx, {
+                                        title: e.currentTarget.textContent || '',
+                                      })
+                                    }
+                                    className={`font-bold ${editableClass} ${!sub.title && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+                                  >
+                                    {sub.title || (isEditMode ? '[Sub-topic.]' : '')}&nbsp;
+                                  </strong>
+                                )}
+                                <span
+                                  contentEditable={isEditMode}
+                                  suppressContentEditableWarning
+                                  onBlur={(e) =>
+                                    updateSubparagraph(pIdx, subIdx, {
+                                      text: e.currentTarget.textContent || '',
+                                    })
+                                  }
+                                  className={`${editableClass} ${!sub.text && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
+                                >
+                                  {sub.text || (isEditMode ? 'Enter subparagraph text...' : '')}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* 4. SIGNATURE FOOTERS (Only rendered on the final page) */}
+                {page.isLastPage && page.signers.length > 0 && (
+                  <div className="pt-6 space-y-6 break-inside-avoid">
+                    {page.signers.map((signer, sIdx) => {
+                      const cleanCac = signer.name ? formatCacName(signer.name) : 'FIRST.M.LAST';
+
+                      return (
+                        <div
+                          key={signer.id || sIdx}
+                          className="grid grid-cols-[1fr_310px] items-start break-inside-avoid"
+                        >
+                          <div />
+                          <div className="space-y-1 text-left">
+                            {signer.includeDigitalCacBox ? (
+                              <div
+                                className="border-l-[1.5px] border-[#555555] pl-2 py-0.5 mb-2 font-sans text-[10px] leading-[12.5px] text-[#444444]"
+                                style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}
+                              >
+                                <div>Digitally signed by</div>
+                                <div className="font-bold text-black">{cleanCac}</div>
+                                <div>
+                                  Date: {signer.customTimestamp || cacTimestamp}
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="h-12" />
+                            )}
+
+                            <div className="text-[14px] leading-[18px]">
+                              <div className="font-bold uppercase">
+                                <span
+                                  contentEditable={isEditMode}
+                                  suppressContentEditableWarning
+                                  onBlur={(e) =>
+                                    updateSigner(sIdx, { name: e.currentTarget.textContent || '' })
+                                  }
+                                  className={`${editableClass} ${!signer.name && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+                                >
+                                  {signer.name || (isEditMode ? 'FIRST M. LAST' : '')}
+                                </span>
+                                ,&nbsp;
+                                <span
+                                  contentEditable={isEditMode}
+                                  suppressContentEditableWarning
+                                  onBlur={(e) =>
+                                    updateSigner(sIdx, { rankBranch: e.currentTarget.textContent || '' })
+                                  }
+                                  className={`${editableClass} ${!signer.rankBranch && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+                                >
+                                  {signer.rankBranch || (isEditMode ? 'Rank, Branch' : '')}
+                                </span>
+                              </div>
+                              <div
                                 contentEditable={isEditMode}
                                 suppressContentEditableWarning
                                 onBlur={(e) =>
-                                  updateSubparagraph(pIdx, subIdx, {
-                                    text: e.currentTarget.textContent || '',
-                                  })
+                                  updateSigner(sIdx, { dutyTitle: e.currentTarget.textContent || '' })
                                 }
-                                className={`${editableClass} ${!sub.text && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
+                                className={`${editableClass} ${!signer.dutyTitle && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
                               >
-                                {sub.text || (isEditMode ? 'Enter subparagraph text...' : '')}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* 5. Programmatic Signature Footers */}
-              <div className="pt-6 space-y-6">
-                {doc.signers.map((signer, sIdx) => {
-                  const cleanCac = signer.name ? formatCacName(signer.name) : 'FIRST.M.LAST';
-
-                  return (
-                    <div
-                      key={signer.id || sIdx}
-                      className="grid grid-cols-[1fr_310px] items-start break-inside-avoid"
-                    >
-                      <div />
-                      <div className="space-y-1 text-left">
-                        {signer.includeDigitalCacBox ? (
-                          <div
-                            className="border-l-[1.5px] border-[#555555] pl-2 py-0.5 mb-2 font-sans text-[10px] leading-[12.5px] text-[#444444]"
-                            style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}
-                          >
-                            <div>Digitally signed by</div>
-                            <div className="font-bold text-black">{cleanCac}</div>
-                            <div>
-                              Date: {signer.customTimestamp || cacTimestamp}
+                                {signer.dutyTitle || (isEditMode ? 'Duty Title' : '')}
+                              </div>
+                              <div
+                                contentEditable={isEditMode}
+                                suppressContentEditableWarning
+                                onBlur={(e) =>
+                                  updateSigner(sIdx, { orgLine: e.currentTarget.textContent || '' })
+                                }
+                                className={`${editableClass} ${!signer.orgLine && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
+                              >
+                                {signer.orgLine || (isEditMode ? 'Organization Line' : '')}
+                              </div>
                             </div>
                           </div>
-                        ) : (
-                          <div className="h-12" />
-                        )}
-
-                        <div className="text-[14px] leading-[18px]">
-                          <div className="font-bold uppercase">
-                            <span
-                              contentEditable={isEditMode}
-                              suppressContentEditableWarning
-                              onBlur={(e) =>
-                                updateSigner(sIdx, { name: e.currentTarget.textContent || '' })
-                              }
-                              className={`${editableClass} ${!signer.name && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
-                            >
-                              {signer.name || (isEditMode ? 'FIRST M. LAST' : '')}
-                            </span>
-                            ,&nbsp;
-                            <span
-                              contentEditable={isEditMode}
-                              suppressContentEditableWarning
-                              onBlur={(e) =>
-                                updateSigner(sIdx, { rankBranch: e.currentTarget.textContent || '' })
-                              }
-                              className={`${editableClass} ${!signer.rankBranch && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
-                            >
-                              {signer.rankBranch || (isEditMode ? 'Rank, Branch' : '')}
-                            </span>
-                          </div>
-                          <div
-                            contentEditable={isEditMode}
-                            suppressContentEditableWarning
-                            onBlur={(e) =>
-                              updateSigner(sIdx, { dutyTitle: e.currentTarget.textContent || '' })
-                            }
-                            className={`${editableClass} ${!signer.dutyTitle && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
-                          >
-                            {signer.dutyTitle || (isEditMode ? 'Duty Title' : '')}
-                          </div>
-                          <div
-                            contentEditable={isEditMode}
-                            suppressContentEditableWarning
-                            onBlur={(e) =>
-                              updateSigner(sIdx, { orgLine: e.currentTarget.textContent || '' })
-                            }
-                            className={`${editableClass} ${!signer.orgLine && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
-                          >
-                            {signer.orgLine || (isEditMode ? 'Organization Line' : '')}
-                          </div>
                         </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            </div>
 
-            {/* 6. Running Footer (Motto & Page Number) */}
-            <div className="mt-12 pt-4 border-t-0 flex items-center justify-between text-[11px] shrink-0 select-none">
-              <div className="w-16" />
-              <div
-                contentEditable={isEditMode}
-                suppressContentEditableWarning
-                onBlur={(e) => updateField({ mottoFooter: e.currentTarget.textContent || '' })}
-                className={`font-bold tracking-widest text-center ${editableClass}`}
-                style={{
-                  color: '#2b5490',
-                  fontFamily: 'Helvetica, Arial, sans-serif',
-                }}
-              >
-                {doc.mottoFooter}
-              </div>
-              <div
-                className="w-16 text-right text-[#555555] font-serif text-[12px]"
-                style={{ fontFamily: '"Times New Roman", Times, serif' }}
-              >
-                Page 1 of 1
+              {/* 5. RUNNING FOOTER ON EVERY PAGE (Motto & Page Counter) */}
+              <div className="mt-8 pt-4 border-t-0 flex items-center justify-between text-[11px] shrink-0 select-none">
+                <div className="w-16" />
+                <div
+                  contentEditable={isEditMode}
+                  suppressContentEditableWarning
+                  onBlur={(e) => updateField({ mottoFooter: e.currentTarget.textContent || '' })}
+                  className={`font-bold tracking-widest text-center ${editableClass}`}
+                  style={{
+                    color: '#2b5490',
+                    fontFamily: 'Helvetica, Arial, sans-serif',
+                  }}
+                >
+                  {doc.mottoFooter}
+                </div>
+                <div
+                  className="w-24 text-right text-[#555555] font-serif text-[12px]"
+                  style={{ fontFamily: '"Times New Roman", Times, serif' }}
+                >
+                  Page {page.pageNumber} of {page.totalPages}
+                </div>
               </div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </div>
