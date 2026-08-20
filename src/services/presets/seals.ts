@@ -2,7 +2,7 @@ export interface SealPreset {
   id: string;
   name: string;
   url: string;
-  category: 'air-force' | 'space-force' | 'dod' | 'academy' | 'custom';
+  category: 'air-force' | 'academy' | 'custom';
 }
 
 export const PRESET_SEALS: SealPreset[] = [
@@ -13,21 +13,9 @@ export const PRESET_SEALS: SealPreset[] = [
     category: 'air-force',
   },
   {
-    id: 'usaf-crest',
-    name: 'United States Air Force Emblem',
-    url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Seal_of_the_US_Air_Force.svg/512px-Seal_of_the_US_Air_Force.svg.png',
-    category: 'air-force',
-  },
-  {
-    id: 'space-force',
-    name: 'United States Space Force Seal',
-    url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Seal_of_the_United_States_Space_Force.svg/512px-Seal_of_the_United_States_Space_Force.svg.png',
-    category: 'space-force',
-  },
-  {
-    id: 'dod-seal',
-    name: 'Department of Defense Seal',
-    url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/United_States_Department_of_Defense_Seal.svg/512px-United_States_Department_of_Defense_Seal.svg.png',
-    category: 'dod',
+    id: 'cs07-seal',
+    name: 'Cadet Squadron 07 Seal / Crest',
+    url: './seals/CS07_Stamp.png',
+    category: 'academy',
   },
 ];
