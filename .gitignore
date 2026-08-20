@@ -3,6 +3,12 @@
 .env.*
 !.env.example
 
+# Node dependencies and build artifacts
+node_modules/
+dist/
+dist-ssr/
+*.local
+
 # Python bytecode and cache
 __pycache__/
 *.py[cod]
