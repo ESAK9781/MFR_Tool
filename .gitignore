@@ -8,6 +8,7 @@ node_modules/
 dist/
 dist-ssr/
 *.local
+archive/
 
 # Python bytecode and cache
 __pycache__/
