@@ -176,7 +176,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               {/* PAGE CONTENT CONTAINER */}
               <div className="space-y-3.5 text-[14.5px] leading-[21px] text-[#111111] text-left">
                 {/* 1. FIRST PAGE HEADER */}
-                {page.isFirstPage ? (
+                {page.isFirstPage && (
                   <>
                     {/* Header Table with Dual Seals */}
                     <div className="grid grid-cols-[86px_1fr_86px] items-center gap-4 border-b-0 pb-2">
@@ -311,15 +311,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       )}
                     </div>
                   </>
-                ) : (
-                  /* 2. CONTINUATION PAGE HEADER (Page 2+) per AFH 33-337 */
-                  <div className="border-b border-black/20 pb-2 mb-3 text-xs font-mono text-[#444444] flex items-center justify-between text-left">
-                    <div>
-                      <span className="font-bold text-black">{doc.memoFor || 'MEMORANDUM FOR RECORD'}</span>
-                      {doc.subject && <span className="ml-2">&middot; {doc.subject}</span>}
-                    </div>
-                    <div>Page {page.pageNumber} of {page.totalPages}</div>
-                  </div>
                 )}
 
                 {/* 3. PARAGRAPHS & SUBPARAGRAPHS FLOW (Left-aligned ragged right per AFH 33-337) */}
