@@ -31,8 +31,51 @@ export function getCookie(name: string): string | null {
 
 export function deleteCookie(name: string): void {
   try {
-    document.cookie = `${encodeURIComponent(name)}=; max-age=0; path=/; SameSite=Strict`;
+    const encName = encodeURIComponent(name);
+    const expires = 'expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0';
+    const paths = [
+      '/',
+      '',
+      window.location.pathname,
+      window.location.pathname.replace(/\/+$/, ''),
+      window.location.pathname + '/',
+    ];
+    const host = window.location.hostname;
+    const domains = ['', host, '.' + host];
+    if (host && host.includes('.')) {
+      const parts = host.split('.');
+      if (parts.length > 2) {
+        domains.push('.' + parts.slice(-2).join('.'));
+      }
+    }
+
+    paths.forEach((p) => {
+      domains.forEach((d) => {
+        const domAttr = d ? `; domain=${d}` : '';
+        document.cookie = `${encName}=; ${expires}; path=${p}${domAttr}; SameSite=Strict`;
+        document.cookie = `${encName}=; ${expires}; path=${p}${domAttr}; SameSite=Lax`;
+        document.cookie = `${encName}=; ${expires}; path=${p}${domAttr}`;
+        document.cookie = `${name}=; ${expires}; path=${p}${domAttr}; SameSite=Strict`;
+        document.cookie = `${name}=; ${expires}; path=${p}${domAttr}; SameSite=Lax`;
+        document.cookie = `${name}=; ${expires}; path=${p}${domAttr}`;
+      });
+    });
   } catch (err) {
     console.error('Failed to delete cookie:', err);
+  }
+}
+
+export function clearAllCookies(): void {
+  try {
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+      const eqPos = cookie.indexOf('=');
+      const name = (eqPos > -1 ? cookie.substring(0, eqPos) : cookie).trim();
+      if (name) {
+        deleteCookie(name);
+      }
+    }
+  } catch (err) {
+    console.error('Failed to clear cookies:', err);
   }
 }

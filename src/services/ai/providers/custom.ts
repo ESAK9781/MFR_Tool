@@ -36,7 +36,11 @@ export async function callCustomEndpoint(
     ],
     response_format: { type: 'json_object' },
     temperature: config.temperature ?? 0.2,
-    max_tokens: 4096,
+    max_tokens: config.maxTokens || 4500,
+    options: {
+      num_predict: config.maxTokens || 4500,
+      temperature: config.temperature ?? 0.2,
+    },
   };
 
   const response = await fetch(endpoint, {

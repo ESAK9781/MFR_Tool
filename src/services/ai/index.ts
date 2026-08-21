@@ -51,3 +51,6 @@ export async function testProviderConnection(config: AIProviderConfig): Promise<
     return { success: false, message: err?.message || 'Connection test failed.' };
   }
 }
+
+export { fetchProviderModels, FALLBACK_MODELS } from './models';
+export type { ModelOption, ModelFetchResult } from './models';

@@ -43,15 +43,6 @@ export function normalizeGenerationResponse(data: any): GenerationResponse {
   const rawSubject = typeof data.subject === 'string' ? data.subject.trim() : '';
   const subject = rawSubject.replace(/\*\*/g, '').replace(/\*/g, '').trim();
   
-  let references: string[] = [];
-  if (Array.isArray(data.references)) {
-    references = data.references
-      .map((r: any) => String(r).replace(/\*\*/g, '').trim())
-      .filter(Boolean);
-  } else if (typeof data.references === 'string' && data.references.trim()) {
-    references = [data.references.replace(/\*\*/g, '').trim()];
-  }
-
   let rawParagraphs = Array.isArray(data.paragraphs) ? data.paragraphs : [];
   const paragraphs: ParagraphBlock[] = rawParagraphs.map((p: any, idx: number) => {
     let pId = p.id ? String(p.id).replace(/\*\*/g, '').trim() : `${idx + 1}.`;
@@ -88,7 +79,6 @@ export function normalizeGenerationResponse(data: any): GenerationResponse {
 
   return {
     subject,
-    references,
     paragraphs,
   };
 }

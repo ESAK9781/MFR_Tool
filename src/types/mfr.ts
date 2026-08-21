@@ -49,6 +49,7 @@ export interface AIProviderConfig {
   customEndpoint?: string; // For Ollama or custom proxies (e.g. http://localhost:11434/v1)
   connectionMode: ConnectionMode; // direct browser vs serverless proxy
   temperature: number;
+  maxTokens?: number; // Configurable maximum generation tokens
   systemPromptAdditions?: string;
   redactPII: boolean; // strips emails & phone numbers before sending
 }
@@ -61,6 +62,5 @@ export interface GenerationRequest {
 
 export interface GenerationResponse {
   subject?: string;
-  references?: string[];
   paragraphs: ParagraphBlock[];
 }

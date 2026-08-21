@@ -30,7 +30,7 @@ export async function callOpenRouter(
     ],
     response_format: { type: 'json_object' },
     temperature: config.temperature ?? 0.2,
-    max_tokens: 4096,
+    max_tokens: config.maxTokens || 4500,
   };
 
   const response = await fetch(endpoint, {

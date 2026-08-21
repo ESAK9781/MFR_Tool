@@ -92,7 +92,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onOpenExport}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-md transition shadow-sm"
-            title="Export PDF, Word DOCX, or JSON"
+            title="Export PDF, Print, or Project JSON"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export</span>

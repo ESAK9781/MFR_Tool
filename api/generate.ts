@@ -31,7 +31,7 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ error: 'Missing provider configuration in request body.' });
     }
 
-    const { provider, apiKey, model, customEndpoint, temperature, systemPromptAdditions, redactPII } = config;
+    const { provider, apiKey, model, customEndpoint, temperature, maxTokens, systemPromptAdditions, redactPII } = config;
     const cleanDraft = sanitizeUserInput(request.roughDraft, redactPII);
     const userPrompt = buildUserPrompt(cleanDraft, request.customInstructions);
     const systemPrompt = systemPromptAdditions
@@ -43,6 +43,7 @@ export default async function handler(req: any, res: any) {
     if (provider === 'openai') {
       const ep = customEndpoint || 'https://api.openai.com/v1/chat/completions';
       const m = model || 'gpt-4o';
+      const tokenLimit = maxTokens || 4500;
       const payload: any = {
         model: m,
         messages: [
@@ -53,9 +54,9 @@ export default async function handler(req: any, res: any) {
       };
       if (!m.startsWith('o1') && !m.startsWith('o3')) {
         payload.temperature = temperature ?? 0.2;
-        payload.max_tokens = 4096;
+        payload.max_tokens = tokenLimit;
       } else {
-        payload.max_completion_tokens = 4096;
+        payload.max_completion_tokens = tokenLimit;
       }
 
       const response = await fetch(ep, {
@@ -80,7 +81,7 @@ export default async function handler(req: any, res: any) {
       const m = model || 'claude-3-7-sonnet-20250219';
       const payload = {
         model: m,
-        max_tokens: 4096,
+        max_tokens: maxTokens || 4500,
         temperature: temperature ?? 0.2,
         system: systemPrompt,
         messages: [
@@ -118,7 +119,7 @@ export default async function handler(req: any, res: any) {
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: temperature ?? 0.2,
-          maxOutputTokens: 8192,
+          maxOutputTokens: maxTokens || 4500,
         },
       };
 
@@ -139,6 +140,7 @@ export default async function handler(req: any, res: any) {
     } else if (provider === 'openrouter' || provider === 'groq' || provider === 'custom') {
       let ep = customEndpoint;
       let defaultModel = 'gpt-4o';
+      let defaultMaxTokens = 4500;
       if (provider === 'openrouter') {
         ep = ep || 'https://openrouter.ai/api/v1/chat/completions';
         defaultModel = 'openai/gpt-4o';
@@ -162,7 +164,7 @@ export default async function handler(req: any, res: any) {
         ],
         response_format: { type: 'json_object' },
         temperature: temperature ?? 0.2,
-        max_tokens: 4096,
+        max_tokens: maxTokens || defaultMaxTokens,
       };
 
       const response = await fetch(ep!, {

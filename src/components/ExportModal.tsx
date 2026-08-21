@@ -6,13 +6,9 @@ import {
   Printer,
   Copy,
   Code,
-  FileCheck,
-  CheckCircle,
   AlertCircle,
-  FileCode,
 } from 'lucide-react';
 import { MFRDocument } from '../types/mfr';
-import { exportToDocx } from '../services/export/docxExport';
 import { downloadPdfFromElement, printDocument } from '../services/export/pdfExport';
 import { exportProjectToJson } from '../services/export/jsonExport';
 import { copyDocumentToClipboard } from '../services/export/clipboardExport';
@@ -31,7 +27,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   roughDraft,
 }) => {
   const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [isExportingDocx, setIsExportingDocx] = useState(false);
   const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -47,18 +42,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       setErrorMsg(err?.message || 'Failed to export PDF.');
     } finally {
       setIsExportingPdf(false);
-    }
-  };
-
-  const handleDocxExport = async () => {
-    setIsExportingDocx(true);
-    setErrorMsg('');
-    try {
-      await exportToDocx(doc);
-    } catch (err: any) {
-      setErrorMsg(err?.message || 'Failed to export Word document.');
-    } finally {
-      setIsExportingDocx(false);
     }
   };
 
@@ -109,7 +92,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* PDF Export */}
             <button
               type="button"
@@ -135,34 +118,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               </div>
               <div className="mt-3 text-xs font-semibold text-blue-400 flex items-center gap-1">
                 <span>{isExportingPdf ? 'Rendering PDF...' : 'Download PDF &rarr;'}</span>
-              </div>
-            </button>
-
-            {/* Word DOCX Export */}
-            <button
-              type="button"
-              onClick={handleDocxExport}
-              disabled={isExportingDocx}
-              className="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500/60 hover:bg-slate-900/80 text-left transition group flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                    <FileCode className="w-5 h-5" />
-                  </div>
-                  <span className="text-[10px] font-bold uppercase text-slate-500 font-mono">
-                    .DOCX
-                  </span>
-                </div>
-                <h3 className="font-bold text-sm text-white group-hover:text-blue-300">
-                  Microsoft Word
-                </h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Fully editable AFH 33-337 Word document with styles
-                </p>
-              </div>
-              <div className="mt-3 text-xs font-semibold text-blue-400 flex items-center gap-1">
-                <span>{isExportingDocx ? 'Building Word Doc...' : 'Download .docx &rarr;'}</span>
               </div>
             </button>
 
@@ -192,7 +147,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 </p>
               </div>
               <div className="mt-3 text-xs font-semibold text-blue-400 flex items-center gap-1">
-                <span>Open Print Dialog &rarr;</span>
+                <span>Open Print &rarr;</span>
               </div>
             </button>
 
@@ -212,14 +167,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   </span>
                 </div>
                 <h3 className="font-bold text-sm text-white group-hover:text-blue-300">
-                  Copy Formatted Text
+                  Copy Text
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
                   For pasting into MS Outlook emails, Teams, or Notes
                 </p>
               </div>
               <div className="mt-3 text-xs font-semibold text-indigo-400 flex items-center gap-1">
-                <span>{copied ? 'Copied to Clipboard!' : 'Copy Plaintext &rarr;'}</span>
+                <span>{copied ? 'Copied!' : 'Copy &rarr;'}</span>
               </div>
             </button>
           </div>

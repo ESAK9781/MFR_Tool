@@ -25,7 +25,7 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
       rankBranch: '',
       dutyTitle: '',
       orgLine: '',
-      includeDigitalCacBox: true,
+      includeDigitalCacBox: false,
     };
     onChangeSigners([...signers, newSigner]);
   };

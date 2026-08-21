@@ -22,9 +22,11 @@ export async function callAnthropic(
     ? `${TONGUE_AND_QUILL_SYSTEM_PROMPT}\n\nUSER PREFERENCES:\n${config.systemPromptAdditions}`
     : TONGUE_AND_QUILL_SYSTEM_PROMPT;
 
+  const tokenLimit = config.maxTokens || 4500;
+
   const payload = {
     model: model,
-    max_tokens: 4096,
+    max_tokens: tokenLimit,
     temperature: config.temperature ?? 0.2,
     system: systemMessage,
     messages: [

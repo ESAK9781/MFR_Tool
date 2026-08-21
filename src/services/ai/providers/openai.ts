@@ -31,12 +31,13 @@ export async function callOpenAI(
     response_format: { type: 'json_object' },
   };
 
+  const tokenLimit = config.maxTokens || 4500;
   // Only pass temperature for models that support it (o1/o3 do not always support custom temperature)
   if (!model.startsWith('o1') && !model.startsWith('o3')) {
     payload.temperature = config.temperature ?? 0.2;
-    payload.max_tokens = 4096;
+    payload.max_tokens = tokenLimit;
   } else {
-    payload.max_completion_tokens = 4096;
+    payload.max_completion_tokens = tokenLimit;
   }
 
   const response = await fetch(endpoint, {

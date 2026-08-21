@@ -20,6 +20,9 @@ import {
   loadCustomInstructions,
   saveCustomInstructions,
   getDefaultDocument,
+  getCleanBlankDocument,
+  DEFAULT_AI_CONFIG,
+  clearAllPersistentData,
 } from './utils/storage';
 import { generateMFRFromDraft } from './services/ai';
 import { copyDocumentToClipboard } from './services/export/clipboardExport';
@@ -63,15 +66,22 @@ export function App() {
     saveCustomInstructions(customInstructions);
   }, [customInstructions]);
 
-  useEffect(() => {
-    saveAIConfig(aiConfig);
-  }, [aiConfig]);
-
   const showToast = (type: 'success' | 'error' | 'info', text: string) => {
     setToastMessage({ type, text });
     setTimeout(() => {
       setToastMessage((cur) => (cur?.text === text ? null : cur));
     }, 4000);
+  };
+
+  const handleClearAllData = () => {
+    clearAllPersistentData();
+    const blankDoc = getCleanBlankDocument();
+    setDoc(blankDoc);
+    setRoughDraft('');
+    setCustomInstructions('');
+    const blankAi = { ...DEFAULT_AI_CONFIG };
+    setAiConfig(blankAi);
+    showToast('info', 'All persistent cookies, storage, drafts, letterhead, seals, and API keys have been wiped.');
   };
 
   // Generate MFR with AI
@@ -99,13 +109,9 @@ export function App() {
 
       setDoc((prev) => ({
         ...prev,
-        // ONLY update body elements (subject, references, paragraphs)
-        // Letterhead, seals, date, fromOffice, and signers remain strictly untouched
+        // ONLY update body paragraphs and subject
+        // Letterhead, seals, date, fromOffice, references, and signers remain strictly untouched
         subject: result.subject || prev.subject,
-        references:
-          result.references && result.references.length > 0
-            ? result.references
-            : prev.references,
         paragraphs: result.paragraphs,
       }));
 
@@ -139,7 +145,7 @@ export function App() {
         'Start a new blank MFR document? Any unsaved changes on the current canvas will be cleared.'
       )
     ) {
-      const blank = getDefaultDocument();
+      const blank = getCleanBlankDocument();
       setDoc(blank);
       setRoughDraft('');
       setCustomInstructions('');
@@ -253,8 +259,10 @@ export function App() {
         config={aiConfig}
         onSaveConfig={(newCfg) => {
           setAiConfig(newCfg);
+          saveAIConfig(newCfg);
           showToast('success', `Saved AI configuration for ${newCfg.provider.toUpperCase()}!`);
         }}
+        onClearAllData={handleClearAllData}
       />
 
       <ExportModal
