@@ -53,6 +53,9 @@ export default async function handler(req: any, res: any) {
       };
       if (!m.startsWith('o1') && !m.startsWith('o3')) {
         payload.temperature = temperature ?? 0.2;
+        payload.max_tokens = 4096;
+      } else {
+        payload.max_completion_tokens = 4096;
       }
 
       const response = await fetch(ep, {
@@ -82,7 +85,7 @@ export default async function handler(req: any, res: any) {
         system: systemPrompt,
         messages: [
           { role: 'user', content: userPrompt },
-          { role: 'assistant', content: '{\n  "fromOffice":' },
+          { role: 'assistant', content: '{\n  "subject":' },
         ],
       };
 
@@ -103,7 +106,8 @@ export default async function handler(req: any, res: any) {
 
       const data = await response.json();
       const text = data.content?.map((c: any) => c.text || '').join('');
-      const fullJsonText = `{\n  "fromOffice":${text}`;
+      const trimmed = (text || '').trim();
+      const fullJsonText = trimmed.startsWith('{') ? trimmed : `{\n  "subject":${text}`;
       parsedResult = normalizeGenerationResponse(extractJsonFromResponse(fullJsonText));
     } else if (provider === 'gemini') {
       const m = model || 'gemini-2.0-flash';
@@ -114,6 +118,7 @@ export default async function handler(req: any, res: any) {
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: temperature ?? 0.2,
+          maxOutputTokens: 8192,
         },
       };
 
@@ -157,6 +162,7 @@ export default async function handler(req: any, res: any) {
         ],
         response_format: { type: 'json_object' },
         temperature: temperature ?? 0.2,
+        max_tokens: 4096,
       };
 
       const response = await fetch(ep!, {

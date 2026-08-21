@@ -99,7 +99,8 @@ export function App() {
 
       setDoc((prev) => ({
         ...prev,
-        fromOffice: result.fromOffice || prev.fromOffice,
+        // ONLY update body elements (subject, references, paragraphs)
+        // Letterhead, seals, date, fromOffice, and signers remain strictly untouched
         subject: result.subject || prev.subject,
         references:
           result.references && result.references.length > 0

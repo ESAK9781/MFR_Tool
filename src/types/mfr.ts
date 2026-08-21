@@ -60,9 +60,7 @@ export interface GenerationRequest {
 }
 
 export interface GenerationResponse {
-  fromOffice: string;
-  subject: string;
-  references: string[];
+  subject?: string;
+  references?: string[];
   paragraphs: ParagraphBlock[];
-  suggestedSigners?: Partial<SignerBlock>[];
 }

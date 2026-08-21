@@ -34,6 +34,9 @@ export async function callOpenAI(
   // Only pass temperature for models that support it (o1/o3 do not always support custom temperature)
   if (!model.startsWith('o1') && !model.startsWith('o3')) {
     payload.temperature = config.temperature ?? 0.2;
+    payload.max_tokens = 4096;
+  } else {
+    payload.max_completion_tokens = 4096;
   }
 
   const response = await fetch(endpoint, {

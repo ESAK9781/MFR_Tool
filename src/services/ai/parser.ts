@@ -39,32 +39,41 @@ export function normalizeGenerationResponse(data: any): GenerationResponse {
     throw new Error('AI output is not a valid JSON object.');
   }
 
-  const fromOffice = typeof data.fromOffice === 'string' ? data.fromOffice.trim() : 'HQ USAF/A1';
-  const subject = typeof data.subject === 'string' ? data.subject.trim() : 'Memorandum For Record';
+  // Strip markdown formatting if any was returned in subject
+  const rawSubject = typeof data.subject === 'string' ? data.subject.trim() : '';
+  const subject = rawSubject.replace(/\*\*/g, '').replace(/\*/g, '').trim();
   
   let references: string[] = [];
   if (Array.isArray(data.references)) {
-    references = data.references.map((r: any) => String(r).trim()).filter(Boolean);
+    references = data.references
+      .map((r: any) => String(r).replace(/\*\*/g, '').trim())
+      .filter(Boolean);
   } else if (typeof data.references === 'string' && data.references.trim()) {
-    references = [data.references.trim()];
+    references = [data.references.replace(/\*\*/g, '').trim()];
   }
 
   let rawParagraphs = Array.isArray(data.paragraphs) ? data.paragraphs : [];
   const paragraphs: ParagraphBlock[] = rawParagraphs.map((p: any, idx: number) => {
-    const pId = p.id ? String(p.id).trim() : `${idx + 1}.`;
-    const pTitle = p.title ? String(p.title).trim() : '';
-    const pText = p.text ? String(p.text).trim() : (typeof p === 'string' ? p : '');
+    let pId = p.id ? String(p.id).replace(/\*\*/g, '').trim() : `${idx + 1}.`;
+    if (!pId.endsWith('.')) pId = `${pId}.`;
+
+    let pTitle = p.title ? String(p.title).replace(/\*\*/g, '').trim() : '';
+    let pText = p.text ? String(p.text).trim() : (typeof p === 'string' ? p.trim() : '');
 
     let subparagraphs: SubParagraph[] = [];
     if (Array.isArray(p.subparagraphs)) {
       subparagraphs = p.subparagraphs.map((sub: any, subIdx: number) => {
-        const subId = sub.id ? String(sub.id).trim() : `${String.fromCharCode(97 + subIdx)}.`;
-        const subTitle = sub.title ? String(sub.title).trim() : '';
-        const subText = sub.text ? String(sub.text).trim() : (typeof sub === 'string' ? sub : '');
+        let subId = sub.id
+          ? String(sub.id).replace(/\*\*/g, '').trim()
+          : `${String.fromCharCode(97 + subIdx)}.`;
+        if (!subId.endsWith('.') && !subId.endsWith(')')) subId = `${subId}.`;
+
+        const subTitle = sub.title ? String(sub.title).replace(/\*\*/g, '').trim() : '';
+        const subText = sub.text ? String(sub.text).trim() : (typeof sub === 'string' ? sub.trim() : '');
         return {
           id: subId,
           title: subTitle,
-          text: subText
+          text: subText,
         };
       });
     }
@@ -73,12 +82,11 @@ export function normalizeGenerationResponse(data: any): GenerationResponse {
       id: pId,
       title: pTitle,
       text: pText,
-      subparagraphs
+      subparagraphs,
     };
   });
 
   return {
-    fromOffice,
     subject,
     references,
     paragraphs,

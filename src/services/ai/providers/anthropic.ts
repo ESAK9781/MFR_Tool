@@ -30,7 +30,7 @@ export async function callAnthropic(
     messages: [
       { role: 'user', content: userContent },
       // Assistant pre-fill to ensure pure JSON response
-      { role: 'assistant', content: '{\n  "fromOffice":' },
+      { role: 'assistant', content: '{\n  "subject":' },
     ],
   };
 
@@ -63,7 +63,8 @@ export async function callAnthropic(
   }
 
   // Prepend the prefilled prompt if needed
-  const fullJsonText = `{\n  "fromOffice":${text}`;
+  const trimmed = text.trim();
+  const fullJsonText = trimmed.startsWith('{') ? trimmed : `{\n  "subject":${text}`;
   const parsed = extractJsonFromResponse(fullJsonText);
   return normalizeGenerationResponse(parsed);
 }
