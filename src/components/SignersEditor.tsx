@@ -112,25 +112,12 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
         />
       )}
 
-      {/* Tongue and Quill Guidance Tip */}
-      <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5 text-[11px] text-slate-300">
-        <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <div className="font-semibold text-white">AFH 33-337 Signature Placement &amp; Signing Standards</div>
-          <p className="text-slate-400 leading-relaxed">
-            • <strong>Placement:</strong> Originator is placed at the <strong>Left margin</strong>; Senior Approver at <strong>4.5 inches from the left edge</strong> (Right).
-            <br />
-            • <strong>Default Signing:</strong> Signatures default to <strong>Adobe Acrobat CAC</strong> (adds an interactive clickable `/Sig` field in the PDF). You can also stamp an in-tool DoD CAC signature or draw a wet signature.
-          </p>
-        </div>
-      </div>
-
       {/* Header & Add Buttons */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <PenTool className="w-4 h-4 text-blue-400" />
           <span className="font-semibold text-slate-300 uppercase tracking-wider text-[11px]">
-            Authorized Signers ({signers.length})
+            Signers ({signers.length})
           </span>
         </div>
 
@@ -138,21 +125,19 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
           <button
             type="button"
             onClick={() => handleAddSigner('left')}
-            className="flex items-center gap-1 px-2.5 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 rounded-lg border border-amber-500/30 transition font-semibold"
-            title="Add Originator / Junior signature at the left margin per Tongue and Quill"
+            className="flex items-center gap-1 px-2.5 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 rounded-lg border border-amber-500/30 transition font-semibold text-xs"
           >
             <AlignLeft className="w-3.5 h-3.5" />
-            <span>+ Add Originator (Left)</span>
+            <span>+ Left (Originator)</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleAddSigner('right')}
-            className="flex items-center gap-1 px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white rounded-lg border border-blue-500/40 transition font-semibold"
-            title="Add standard Senior / Approver signature at 4.5 inch mark"
+            className="flex items-center gap-1 px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white rounded-lg border border-blue-500/40 transition font-semibold text-xs"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>+ Add Signer (Right)</span>
+            <span>+ Right (Senior)</span>
           </button>
         </div>
       </div>
@@ -160,7 +145,6 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
       {/* Signer List */}
       <div className="space-y-4">
         {signers.map((signer, sIdx) => {
-          const cleanCac = signer.name ? formatCacName(signer.name) : 'FIRST.M.LAST';
           const isLeft = signer.position === 'left' || signer.isOriginator;
           const sigType: SignatureType =
             signer.signatureType || (signer.includeDigitalCacBox ? 'stamped_cac' : 'acrobat_cac');
@@ -179,11 +163,11 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
 
                   {isLeft ? (
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                      Originator (Left Margin)
+                      Originator (Left)
                     </span>
                   ) : (
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                      Senior / Approver (4.5" Right)
+                      Senior (Right)
                     </span>
                   )}
                 </div>
@@ -194,7 +178,7 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
                     disabled={sIdx === 0}
                     onClick={() => handleMoveSigner(sIdx, 'up')}
                     className="p-1 text-slate-400 hover:text-white disabled:opacity-30 rounded hover:bg-slate-800 transition"
-                    title="Move Signer Up"
+                    title="Move Up"
                   >
                     <ChevronUp className="w-4 h-4" />
                   </button>
@@ -203,7 +187,7 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
                     disabled={sIdx === signers.length - 1}
                     onClick={() => handleMoveSigner(sIdx, 'down')}
                     className="p-1 text-slate-400 hover:text-white disabled:opacity-30 rounded hover:bg-slate-800 transition"
-                    title="Move Signer Down"
+                    title="Move Down"
                   >
                     <ChevronDown className="w-4 h-4" />
                   </button>
@@ -218,23 +202,21 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
                 </div>
               </div>
 
-              {/* Placement & Role Selector */}
-              <div className="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-slate-400">
-                  Tongue &amp; Quill Placement:
-                </span>
-                <div className="flex items-center gap-1.5 bg-slate-950 p-0.5 rounded-md border border-slate-700">
+              {/* Placement Selector */}
+              <div className="flex items-center justify-between bg-slate-900/60 p-2 rounded-lg border border-slate-800/80">
+                <span className="text-[11px] font-medium text-slate-400">Position:</span>
+                <div className="flex items-center gap-1 bg-slate-950 p-0.5 rounded-md border border-slate-700">
                   <button
                     type="button"
                     onClick={() => handleUpdateSigner(sIdx, { position: 'left', isOriginator: true })}
                     className={`flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium transition ${
                       isLeft
-                        ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm'
+                        ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40'
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    <AlignLeft className="w-3.5 h-3.5" />
-                    <span>Left (Originator / Junior)</span>
+                    <AlignLeft className="w-3 h-3" />
+                    <span>Left (Originator)</span>
                   </button>
 
                   <button
@@ -242,67 +224,46 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
                     onClick={() => handleUpdateSigner(sIdx, { position: 'right', isOriginator: false })}
                     className={`flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium transition ${
                       !isLeft
-                        ? 'bg-blue-600/25 text-blue-200 border border-blue-500/40 shadow-sm'
+                        ? 'bg-blue-600/25 text-blue-200 border border-blue-500/40'
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    <AlignRight className="w-3.5 h-3.5" />
-                    <span>Right (Senior / 4.5" Mark)</span>
+                    <AlignRight className="w-3 h-3" />
+                    <span>Right (Senior)</span>
                   </button>
                 </div>
               </div>
 
               {/* Signing Method Selector */}
-              <div className="bg-slate-900/90 p-3 rounded-lg border border-slate-800 space-y-2.5">
-                <div className="text-[11px] font-semibold text-slate-300 flex items-center justify-between">
-                  <span>Signing Method:</span>
-                  {sigType === 'acrobat_cac' && (
-                    <span className="text-[10px] text-blue-400 font-mono bg-blue-500/10 px-1.5 py-0.5 rounded border border-blue-500/20">
-                      Default &middot; Interactive in PDF
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {/* 1. Adobe Acrobat CAC (Default) */}
+              <div className="space-y-2">
+                <div className="text-[11px] font-semibold text-slate-400">Signature Type:</div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  {/* 1. Adobe Acrobat CAC */}
                   <button
                     type="button"
                     onClick={() => handleUpdateSigner(sIdx, { signatureType: 'acrobat_cac' })}
-                    className={`p-2.5 rounded-lg border text-left transition flex items-start gap-2.5 ${
+                    className={`p-2 rounded-lg border text-center transition flex flex-col items-center gap-1 ${
                       sigType === 'acrobat_cac'
-                        ? 'bg-blue-600/20 border-blue-500 text-white shadow-sm'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                        ? 'bg-blue-600/20 border-blue-500 text-white'
+                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    <ShieldCheck className={`w-4 h-4 mt-0.5 shrink-0 ${sigType === 'acrobat_cac' ? 'text-blue-400' : 'text-slate-500'}`} />
-                    <div>
-                      <div className="font-bold text-xs flex items-center gap-1">
-                        <span>Sign in Adobe Acrobat</span>
-                        <span className="text-[9px] bg-blue-500/30 text-blue-300 px-1 py-0.2 rounded font-sans uppercase">Default</span>
-                      </div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
-                        Interactive `/Sig` field in PDF. Recipient clicks &amp; signs with physical CAC.
-                      </div>
-                    </div>
+                    <ShieldCheck className={`w-4 h-4 ${sigType === 'acrobat_cac' ? 'text-blue-400' : 'text-slate-500'}`} />
+                    <span className="font-semibold text-[11px]">Acrobat CAC</span>
                   </button>
 
-                  {/* 2. Instant DoD CAC Stamp (In Tool) */}
+                  {/* 2. Instant DoD CAC Stamp */}
                   <button
                     type="button"
                     onClick={() => handleUpdateSigner(sIdx, { signatureType: 'stamped_cac' })}
-                    className={`p-2.5 rounded-lg border text-left transition flex items-start gap-2.5 ${
+                    className={`p-2 rounded-lg border text-center transition flex flex-col items-center gap-1 ${
                       sigType === 'stamped_cac'
-                        ? 'bg-emerald-600/20 border-emerald-500 text-white shadow-sm'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                        ? 'bg-emerald-600/20 border-emerald-500 text-white'
+                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    <Zap className={`w-4 h-4 mt-0.5 shrink-0 ${sigType === 'stamped_cac' ? 'text-emerald-400' : 'text-slate-500'}`} />
-                    <div>
-                      <div className="font-bold text-xs">Sign with CAC Stamp</div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
-                        Instantly stamps official DoD CAC box with live military timestamp.
-                      </div>
-                    </div>
+                    <Zap className={`w-4 h-4 ${sigType === 'stamped_cac' ? 'text-emerald-400' : 'text-slate-500'}`} />
+                    <span className="font-semibold text-[11px]">CAC Stamp</span>
                   </button>
 
                   {/* 3. Draw Wet Signature */}
@@ -316,44 +277,34 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
                         initialDataUrl: signer.signatureDataUrl,
                       });
                     }}
-                    className={`p-2.5 rounded-lg border text-left transition flex items-start gap-2.5 ${
+                    className={`p-2 rounded-lg border text-center transition flex flex-col items-center gap-1 ${
                       sigType === 'drawn_signature'
-                        ? 'bg-amber-600/20 border-amber-500 text-white shadow-sm'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                        ? 'bg-amber-600/20 border-amber-500 text-white'
+                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    <Edit3 className={`w-4 h-4 mt-0.5 shrink-0 ${sigType === 'drawn_signature' ? 'text-amber-400' : 'text-slate-500'}`} />
-                    <div>
-                      <div className="font-bold text-xs">Draw Wet Signature</div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
-                        Draw signature with stylus, touch, or mouse pad.
-                      </div>
-                    </div>
+                    <Edit3 className={`w-4 h-4 ${sigType === 'drawn_signature' ? 'text-amber-400' : 'text-slate-500'}`} />
+                    <span className="font-semibold text-[11px]">Draw Wet</span>
                   </button>
 
-                  {/* 4. Blank Wet Signature Line */}
+                  {/* 4. Blank Wet Line */}
                   <button
                     type="button"
                     onClick={() => handleUpdateSigner(sIdx, { signatureType: 'wet_blank' })}
-                    className={`p-2.5 rounded-lg border text-left transition flex items-start gap-2.5 ${
+                    className={`p-2 rounded-lg border text-center transition flex flex-col items-center gap-1 ${
                       sigType === 'wet_blank'
-                        ? 'bg-purple-600/20 border-purple-500 text-white shadow-sm'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                        ? 'bg-purple-600/20 border-purple-500 text-white'
+                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    <FileSignature className={`w-4 h-4 mt-0.5 shrink-0 ${sigType === 'wet_blank' ? 'text-purple-400' : 'text-slate-500'}`} />
-                    <div>
-                      <div className="font-bold text-xs">Blank Wet Line</div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
-                        5-line physical spacing for pen signing after printing.
-                      </div>
-                    </div>
+                    <FileSignature className={`w-4 h-4 ${sigType === 'wet_blank' ? 'text-purple-400' : 'text-slate-500'}`} />
+                    <span className="font-semibold text-[11px]">Blank Line</span>
                   </button>
                 </div>
 
                 {/* Sub-controls for Selected Signature Type */}
                 {sigType === 'stamped_cac' && (
-                  <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+                  <div className="p-2 bg-slate-900/60 rounded-lg border border-slate-800 flex items-center justify-between">
                     <span className="text-[10px] text-slate-400 flex items-center gap-1">
                       <Clock className="w-3 h-3 text-emerald-400" />
                       <span>Timestamp: <strong className="text-white font-mono">{signer.customTimestamp || cacTimestamp}</strong></span>
@@ -364,16 +315,23 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
                       className="flex items-center gap-1 px-2 py-1 text-[11px] font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 rounded border border-emerald-500/40 transition"
                     >
                       <RotateCcw className="w-3 h-3" />
-                      <span>Refresh Timestamp</span>
+                      <span>Update Time</span>
                     </button>
                   </div>
                 )}
 
                 {sigType === 'drawn_signature' && (
-                  <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
-                    <span className="text-[10px] text-slate-400">
-                      {signer.signatureDataUrl ? 'Signature drawn and attached' : 'No signature drawn yet'}
-                    </span>
+                  <div className="p-2 bg-slate-900/60 rounded-lg border border-slate-800 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      {signer.signatureDataUrl && (
+                        <div className="bg-white/95 px-1.5 py-0.5 rounded">
+                          <img src={signer.signatureDataUrl} alt="Signature" className="h-6 object-contain" />
+                        </div>
+                      )}
+                      <span className="text-[10px] text-slate-400">
+                        {signer.signatureDataUrl ? 'Signature attached' : 'No signature drawn'}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() =>
@@ -386,14 +344,14 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
                       className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 rounded border border-amber-500/40 transition"
                     >
                       <Edit3 className="w-3 h-3" />
-                      <span>{signer.signatureDataUrl ? 'Redraw Signature' : 'Open Signature Pad'}</span>
+                      <span>{signer.signatureDataUrl ? 'Redraw' : 'Open Pad'}</span>
                     </button>
                   </div>
                 )}
               </div>
 
               {/* Form Fields */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
                   <label className="text-[11px] text-slate-400 block mb-1">
                     Full Name
@@ -446,38 +404,6 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
                   />
                 </div>
               </div>
-
-              {/* CAC Box or Signature Visual Preview in Editor */}
-              {sigType === 'acrobat_cac' && (
-                <div className="p-2.5 bg-slate-900/90 border-2 border-dashed border-blue-500/50 rounded-lg text-[10px] text-blue-200 space-y-0.5 select-none">
-                  <div className="font-bold flex items-center gap-1.5 text-blue-300">
-                    <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                    <span>Interactive Adobe Acrobat CAC Signature Field</span>
-                  </div>
-                  <div className="text-slate-400 text-[10px]">
-                    PDF will include an active `/Sig` field for {cleanCac}. Signer can plug in CAC in Acrobat to sign.
-                  </div>
-                </div>
-              )}
-
-              {sigType === 'stamped_cac' && (
-                <div className="p-2.5 bg-slate-900/90 border-l-2 border-emerald-500 rounded-r-md text-[10px] font-mono text-slate-300 space-y-0.5 select-none">
-                  <div className="text-slate-400">Digitally signed by</div>
-                  <div className="font-bold text-white">{cleanCac}</div>
-                  <div className="text-emerald-400">
-                    Date: {signer.customTimestamp || cacTimestamp}
-                  </div>
-                </div>
-              )}
-
-              {sigType === 'drawn_signature' && signer.signatureDataUrl && (
-                <div className="p-2.5 bg-slate-900/90 border border-slate-800 rounded-lg select-none">
-                  <div className="text-[10px] text-slate-400 mb-1">Drawn Wet Signature Preview:</div>
-                  <div className="bg-white/95 p-1 rounded inline-block">
-                    <img src={signer.signatureDataUrl} alt="Signature" className="h-10 object-contain" />
-                  </div>
-                </div>
-              )}
             </div>
           );
         })}

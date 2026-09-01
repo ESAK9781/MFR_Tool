@@ -368,7 +368,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
                 rel="noreferrer"
                 className="text-xs text-blue-400 hover:underline flex items-center gap-1"
               >
-                Get {activeProviderInfo.name} Key &rarr;
+                Get {activeProviderInfo.name} Key →
               </a>
             </div>
 

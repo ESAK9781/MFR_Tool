@@ -61,7 +61,7 @@ export async function injectAcrobatSignatureFields(
       const doc = docOrCoords;
       const rows = groupSignersIntoRows(doc.signers);
       const leftMargin = 67.5; // 90px * 0.75
-      const colWidth = 228.75; // 305px * 0.75
+      const colWidth = 228.75 * 0.75; // 3/4 standard block length (~171.5pt)
       const rightColX = 315.75; // (90 + 331)px * 0.75
       const sigBoxHeight = 36;
       const totalRows = rows.length;

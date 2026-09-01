@@ -162,7 +162,7 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
             onClick={onOpenSettings}
             className="text-blue-400 hover:underline"
           >
-            Change Model &rarr;
+            Change Model →
           </button>
         </div>
       </div>

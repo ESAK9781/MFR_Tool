@@ -117,7 +117,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 </p>
               </div>
               <div className="mt-3 text-xs font-semibold text-blue-400 flex items-center gap-1">
-                <span>{isExportingPdf ? 'Rendering PDF...' : 'Download PDF &rarr;'}</span>
+                <span>{isExportingPdf ? 'Rendering PDF...' : 'Download PDF →'}</span>
               </div>
             </button>
 
@@ -147,7 +147,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 </p>
               </div>
               <div className="mt-3 text-xs font-semibold text-blue-400 flex items-center gap-1">
-                <span>Open Print &rarr;</span>
+                <span>Open Print →</span>
               </div>
             </button>
 
@@ -174,7 +174,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 </p>
               </div>
               <div className="mt-3 text-xs font-semibold text-indigo-400 flex items-center gap-1">
-                <span>{copied ? 'Copied!' : 'Copy &rarr;'}</span>
+                <span>{copied ? 'Copied!' : 'Copy Text →'}</span>
               </div>
             </button>
           </div>

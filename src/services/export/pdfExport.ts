@@ -69,7 +69,7 @@ export async function downloadPdfFromElement(
         const heightPx = el.offsetHeight || 48;
 
         const x = leftPx * pageScaleX;
-        const width = widthPx * pageScaleX;
+        const width = widthPx * pageScaleX * 0.75; // 3/4 standard block length
         const height = heightPx * pageScaleY;
         const y = (pageHeightPx - topPx - heightPx) * pageScaleY;
 
