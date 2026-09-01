@@ -37,7 +37,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     setErrorMsg('');
     try {
       const filename = (doc.subject || 'USAF_MFR_Document').replace(/[^a-zA-Z0-9_-]/g, '_');
-      await downloadPdfFromElement('mfr-document-sheet', `${filename}.pdf`);
+      await downloadPdfFromElement('mfr-document-sheet', `${filename}.pdf`, doc);
     } catch (err: any) {
       setErrorMsg(err?.message || 'Failed to export PDF.');
     } finally {

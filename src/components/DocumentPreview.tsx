@@ -8,7 +8,7 @@ import {
   Check,
   Eye,
 } from 'lucide-react';
-import { MFRDocument, ParagraphBlock, SubParagraph } from '../types/mfr';
+import { MFRDocument, ParagraphBlock, SubParagraph, SignatureType } from '../types/mfr';
 import { formatCacName, getDoDCacTimestamp } from '../utils/formatters';
 import { paginateMFRDocument, MFRPageData, groupSignersIntoRows, SignerSlot } from '../utils/pagination';
 
@@ -74,9 +74,25 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     const { signer, originalIndex: sIdx } = slot;
     const cleanCac = signer.name ? formatCacName(signer.name) : 'FIRST.M.LAST';
 
+    const sigType: SignatureType =
+      signer.signatureType || (signer.includeDigitalCacBox ? 'stamped_cac' : 'acrobat_cac');
+
     return (
       <div className="w-[305px] space-y-1 text-left">
-        {signer.includeDigitalCacBox ? (
+        {sigType === 'acrobat_cac' && (
+          <div
+            className="border-l-[1.5px] border-[#555555] pl-2 py-0.5 mb-2 font-sans text-[10px] leading-[12.5px] text-[#444444]"
+            style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}
+          >
+            <div>Digitally signed by</div>
+            <div className="font-bold text-black">{cleanCac}</div>
+            <div className="text-[9px] text-[#666666]">
+              [Click to Sign in Adobe Acrobat with CAC]
+            </div>
+          </div>
+        )}
+
+        {sigType === 'stamped_cac' && (
           <div
             className="border-l-[1.5px] border-[#555555] pl-2 py-0.5 mb-2 font-sans text-[10px] leading-[12.5px] text-[#444444]"
             style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}
@@ -87,7 +103,23 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               Date: {signer.customTimestamp || cacTimestamp}
             </div>
           </div>
-        ) : (
+        )}
+
+        {sigType === 'drawn_signature' && (
+          <div className="h-12 flex items-end mb-1">
+            {signer.signatureDataUrl ? (
+              <img
+                src={signer.signatureDataUrl}
+                alt="Signature"
+                className="max-h-12 max-w-[200px] object-contain"
+              />
+            ) : (
+              <div className="h-12" />
+            )}
+          </div>
+        )}
+
+        {sigType === 'wet_blank' && (
           <div className="h-12" />
         )}
 

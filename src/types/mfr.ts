@@ -12,6 +12,7 @@ export interface ParagraphBlock {
 }
 
 export type SignerPosition = 'right' | 'left';
+export type SignatureType = 'acrobat_cac' | 'stamped_cac' | 'drawn_signature' | 'wet_blank';
 
 export interface SignerBlock {
   id: string;
@@ -19,8 +20,10 @@ export interface SignerBlock {
   rankBranch: string; // Rank & branch, e.g. "Capt, USAF" or "Maj, USAF"
   dutyTitle: string; // Duty title, e.g. "C/Sq First Sergeant, Cadet Squadron 07"
   orgLine: string; // Institution line, e.g. "United States Air Force Academy"
-  includeDigitalCacBox: boolean; // True for DoD CAC digital signature box, False for wet signature line
-  customTimestamp?: string; // Optional custom DoD timestamp
+  signatureType?: SignatureType; // Default: 'acrobat_cac' (sign in Acrobat)
+  includeDigitalCacBox: boolean; // Retained for backward compatibility
+  customTimestamp?: string; // Optional custom DoD timestamp for stamped CAC
+  signatureDataUrl?: string; // Base64 PNG for drawn / uploaded wet signature
   position?: SignerPosition; // 'right' for Senior / Approving Official (4.5" mark), 'left' for Originator / Junior Official (left margin) per AFH 33-337
   isOriginator?: boolean; // True if designated as originator/junior ranking official
 }

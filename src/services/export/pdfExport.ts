@@ -1,5 +1,8 @@
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { saveAs } from 'file-saver';
+import { MFRDocument } from '../../types/mfr';
+import { injectAcrobatSignatureFields } from './acrobatSignature';
 
 /**
  * Triggers native high-fidelity browser print dialog formatted for 8.5x11 letter
@@ -9,11 +12,13 @@ export function printDocument(): void {
 }
 
 /**
- * Converts the live preview sheet pages directly to an official high-resolution PDF document.
+ * Converts the live preview sheet pages directly to an official high-resolution PDF document,
+ * and attaches ISO 32000-1 AcroForm Digital Signature fields for any signers configured with 'acrobat_cac'.
  */
 export async function downloadPdfFromElement(
   _ignoredElementId: string,
-  filename: string = 'USAF_MFR_Document.pdf'
+  filename: string = 'USAF_MFR_Document.pdf',
+  doc?: MFRDocument
 ): Promise<void> {
   const pagesContainer = document.getElementById('mfr-pages-container');
   const pageElements = document.querySelectorAll<HTMLElement>('.mfr-sheet-page');
@@ -79,7 +84,16 @@ export async function downloadPdfFromElement(
     }
 
     const cleanFilename = filename.endsWith('.pdf') ? filename : `${filename}.pdf`;
-    pdf.save(cleanFilename);
+
+    const rawArrayBuffer = pdf.output('arraybuffer');
+    let finalPdfBytes: Uint8Array = new Uint8Array(rawArrayBuffer);
+
+    if (doc) {
+      finalPdfBytes = await injectAcrobatSignatureFields(finalPdfBytes, doc);
+    }
+
+    const blob = new Blob([finalPdfBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
+    saveAs(blob, cleanFilename);
   } finally {
     // Restore the user's preview zoom transform
     if (pagesContainer) {
