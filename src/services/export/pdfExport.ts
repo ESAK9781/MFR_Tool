@@ -45,26 +45,33 @@ export async function downloadPdfFromElement(
   }
 
   try {
-    // 1. Measure exact Acrobat signature field coordinates on the last page before canvas capture
+    // 1. Measure exact Acrobat signature field coordinates on the last page using offset traversal
+    // (Guarantees immunity to CSS zoom transforms, scrolling, and viewport differences)
     const sigCoords: { fieldName: string; x: number; y: number; width: number; height: number; pageIndex?: number }[] = [];
     const lastPageEl = pageElements[pageElements.length - 1];
     if (lastPageEl) {
-      const pageRect = lastPageEl.getBoundingClientRect();
-      const pageScaleX = 612 / lastPageEl.offsetWidth;
-      const pageScaleY = 792 / lastPageEl.offsetHeight;
+      const pageScaleX = 612 / (lastPageEl.offsetWidth || 816);
+      const pageScaleY = 792 / (lastPageEl.offsetHeight || 1056);
+      const pageHeightPx = lastPageEl.offsetHeight || 1056;
 
       const sigElements = lastPageEl.querySelectorAll<HTMLElement>('.mfr-acrobat-sig-field');
       sigElements.forEach((el, idx) => {
-        const elRect = el.getBoundingClientRect();
-        const leftPx = elRect.left - pageRect.left;
-        const topPx = elRect.top - pageRect.top;
-        const widthPx = elRect.width;
-        const heightPx = elRect.height;
+        let topPx = 0;
+        let leftPx = 0;
+        let curr: HTMLElement | null = el;
+        while (curr && curr !== lastPageEl) {
+          topPx += curr.offsetTop;
+          leftPx += curr.offsetLeft;
+          curr = curr.offsetParent as HTMLElement;
+        }
+
+        const widthPx = el.offsetWidth || 305;
+        const heightPx = el.offsetHeight || 48;
 
         const x = leftPx * pageScaleX;
         const width = widthPx * pageScaleX;
         const height = heightPx * pageScaleY;
-        const y = (lastPageEl.offsetHeight - topPx - heightPx) * pageScaleY;
+        const y = (pageHeightPx - topPx - heightPx) * pageScaleY;
 
         const fieldName = el.getAttribute('data-signer-name') || `Signature_${idx + 1}`;
 
@@ -110,13 +117,10 @@ export async function downloadPdfFromElement(
               'focus:ring-blue-400'
             );
           });
-          // Clear acrobat signature box placeholder text so the background image is clean
+          // Ensure acrobat signature slot is completely empty and transparent so no flat text/borders are rasterized
           clonedDoc.querySelectorAll('.mfr-acrobat-sig-field').forEach((el) => {
             (el as HTMLElement).innerHTML = '';
-            (el as HTMLElement).style.borderLeft = '1.5px solid #555555';
-            (el as HTMLElement).style.borderTop = '1px dashed #cccccc';
-            (el as HTMLElement).style.borderRight = '1px dashed #cccccc';
-            (el as HTMLElement).style.borderBottom = '1px dashed #cccccc';
+            (el as HTMLElement).style.border = 'none';
             (el as HTMLElement).style.background = 'transparent';
           });
         },

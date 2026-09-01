@@ -26,7 +26,10 @@ export async function injectAcrobatSignatureFields(
 
     const lastPage = pages[pages.length - 1];
 
-    // 1. Ensure AcroForm dictionary exists in the document catalog with SigFlags 3
+    // 1. Remove jsPDF default OpenAction to prevent Acrobat deprecated actions warnings
+    pdfDoc.catalog.delete(PDFName.of('OpenAction'));
+
+    // 2. Ensure AcroForm dictionary exists in the document catalog with SigFlags 3
     const acroFormRefOrDict = pdfDoc.catalog.get(PDFName.of('AcroForm'));
     let acroForm: PDFDict;
 

@@ -86,15 +86,13 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 ? `Signature_Originator_${sIdx + 1}`
                 : `Signature_Approver_${sIdx + 1}`
             }
-            className="mfr-acrobat-sig-field border-l-[1.5px] border-[#555555] pl-2 py-1 mb-2 font-sans text-[10px] leading-[13px] text-[#444444] bg-blue-50/30 border border-dashed border-blue-300 rounded select-none"
-            style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}
+            className="mfr-acrobat-sig-field h-12 w-[305px] mb-1 flex items-center justify-start select-none"
           >
-            <div className="font-bold text-blue-900 flex items-center gap-1">
-              <span>&#128274; Adobe Acrobat CAC Signature Field</span>
-            </div>
-            <div className="text-[9px] text-blue-700">
-              [Click to sign in Adobe Acrobat with CAC]
-            </div>
+            {isEditMode ? (
+              <div className="w-full border border-dashed border-blue-400/60 bg-blue-50/50 rounded px-2 py-1 text-[10px] text-blue-800 font-sans">
+                🛡️ Acrobat CAC Signature Field
+              </div>
+            ) : null}
           </div>
         )}
 
