@@ -24,6 +24,7 @@ interface EditorPanelProps {
   isGenerating: boolean;
   aiConfig: AIProviderConfig;
   onOpenSettings: () => void;
+  onOpenAbout: (sectionId?: string) => void;
   activeTab: EditorTab;
   setActiveTab: (tab: EditorTab) => void;
 }
@@ -39,6 +40,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
   isGenerating,
   aiConfig,
   onOpenSettings,
+  onOpenAbout,
   activeTab,
   setActiveTab,
 }) => {
@@ -111,6 +113,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
             isGenerating={isGenerating}
             aiConfig={aiConfig}
             onOpenSettings={onOpenSettings}
+            onOpenAbout={() => onOpenAbout('ai-drafting')}
           />
         )}
 
@@ -118,6 +121,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
           <LetterheadEditor
             document={document}
             onChange={onChangeDocument}
+            onOpenAbout={onOpenAbout}
           />
         )}
 
@@ -127,6 +131,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
             onChangeParagraphs={(paragraphs) =>
               onChangeDocument({ ...document, paragraphs })
             }
+            onOpenAbout={() => onOpenAbout('paragraphs')}
           />
         )}
 
@@ -136,6 +141,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
             onChangeSigners={(signers) =>
               onChangeDocument({ ...document, signers })
             }
+            onOpenAbout={() => onOpenAbout('signatures')}
           />
         )}
       </div>

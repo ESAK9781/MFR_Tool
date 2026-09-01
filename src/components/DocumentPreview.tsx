@@ -199,10 +199,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           )}
         </div>
 
-        {/* Zoom & Action Controls */}
-        <div className="flex items-center gap-1.5">
+        {/* Zoom & Print Controls */}
+        <div className="flex items-center gap-2">
           {/* Zoom controls */}
-          <div className="flex items-center bg-slate-950 border border-slate-700 rounded-lg p-0.5 text-xs text-slate-300 mr-2">
+          <div className="flex items-center bg-slate-950 border border-slate-700 rounded-lg p-0.5 text-xs text-slate-300">
             <button
               onClick={() => setZoom((z) => Math.max(50, z - 10))}
               className="p-1 hover:text-white rounded hover:bg-slate-800"
@@ -229,37 +229,14 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </button>
           </div>
 
-          {/* Copy Button */}
-          <button
-            onClick={onCopy}
-            className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md border border-slate-700 transition"
-            title="Copy Formatted Text"
-          >
-            {copySuccess ? (
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
-            ) : (
-              <Copy className="w-3.5 h-3.5" />
-            )}
-            <span className="hidden md:inline">{copySuccess ? 'Copied' : 'Copy'}</span>
-          </button>
-
-          {/* Print Button */}
+          {/* Quick Print Button */}
           <button
             onClick={onPrint}
-            className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md border border-slate-700 transition"
-            title="Print or Save PDF (Ctrl+P)"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md border border-slate-700 transition"
+            title="Print or Save to PDF (Ctrl+P)"
           >
             <Printer className="w-3.5 h-3.5 text-slate-300" />
-            <span className="hidden md:inline">Print</span>
-          </button>
-
-          {/* Export Button */}
-          <button
-            onClick={onOpenExport}
-            className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-md transition shadow-sm"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export</span>
+            <span className="hidden sm:inline">Print</span>
           </button>
         </div>
       </div>

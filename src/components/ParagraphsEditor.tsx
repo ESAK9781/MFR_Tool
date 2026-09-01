@@ -6,17 +6,20 @@ import {
   ChevronDown,
   ListOrdered,
   CornerDownRight,
+  HelpCircle,
 } from 'lucide-react';
 import { ParagraphBlock, SubParagraph } from '../types/mfr';
 
 interface ParagraphsEditorProps {
   paragraphs: ParagraphBlock[];
   onChangeParagraphs: (paragraphs: ParagraphBlock[]) => void;
+  onOpenAbout?: () => void;
 }
 
 export const ParagraphsEditor: React.FC<ParagraphsEditorProps> = ({
   paragraphs,
   onChangeParagraphs,
+  onOpenAbout,
 }) => {
   const handleAddParagraph = () => {
     const nextNum = paragraphs.length + 1;
@@ -100,6 +103,16 @@ export const ParagraphsEditor: React.FC<ParagraphsEditorProps> = ({
           <span className="font-semibold text-slate-300 uppercase tracking-wider text-[11px]">
             Paragraphs &amp; Subparagraphs ({paragraphs.length})
           </span>
+          {onOpenAbout && (
+            <button
+              type="button"
+              onClick={onOpenAbout}
+              className="p-1 text-slate-400 hover:text-blue-300 transition"
+              title="View AFH 33-337 paragraph rules"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         <button

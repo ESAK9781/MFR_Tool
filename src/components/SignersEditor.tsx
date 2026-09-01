@@ -14,6 +14,7 @@ import {
   FileSignature,
   Clock,
   RotateCcw,
+  HelpCircle,
 } from 'lucide-react';
 import { SignerBlock, SignerPosition, SignatureType } from '../types/mfr';
 import { formatCacName, getDoDCacTimestamp } from '../utils/formatters';
@@ -22,11 +23,13 @@ import { SignaturePadModal } from './SignaturePadModal';
 interface SignersEditorProps {
   signers: SignerBlock[];
   onChangeSigners: (signers: SignerBlock[]) => void;
+  onOpenAbout?: () => void;
 }
 
 export const SignersEditor: React.FC<SignersEditorProps> = ({
   signers,
   onChangeSigners,
+  onOpenAbout,
 }) => {
   const [padSigner, setPadSigner] = useState<{
     index: number;
@@ -119,6 +122,16 @@ export const SignersEditor: React.FC<SignersEditorProps> = ({
           <span className="font-semibold text-slate-300 uppercase tracking-wider text-[11px]">
             Signers ({signers.length})
           </span>
+          {onOpenAbout && (
+            <button
+              type="button"
+              onClick={onOpenAbout}
+              className="p-1 text-slate-400 hover:text-blue-300 transition"
+              title="View AFH 33-337 signature placement standards"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

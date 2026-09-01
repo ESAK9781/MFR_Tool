@@ -7,6 +7,7 @@ import {
   Upload,
   Layers,
   Shield,
+  HelpCircle,
 } from 'lucide-react';
 import { AIProviderConfig } from '../types/mfr';
 
@@ -19,6 +20,7 @@ interface DraftEditorProps {
   isGenerating: boolean;
   aiConfig: AIProviderConfig;
   onOpenSettings: () => void;
+  onOpenAbout: () => void;
 }
 
 export const DraftEditor: React.FC<DraftEditorProps> = ({
@@ -30,6 +32,7 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
   isGenerating,
   aiConfig,
   onOpenSettings,
+  onOpenAbout,
 }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -53,10 +56,18 @@ export const DraftEditor: React.FC<DraftEditorProps> = ({
       {/* Main Rough Draft Input */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5 text-blue-400" />
-            Rough Notes / Draft Input
-          </label>
+            <span>Rough Notes / Draft Input</span>
+            <button
+              type="button"
+              onClick={onOpenAbout}
+              className="p-0.5 text-slate-400 hover:text-blue-300 rounded transition"
+              title="View AFH 33-337 drafting guide"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+            </button>
+          </div>
           <div className="flex items-center gap-2.5">
             <label className="cursor-pointer text-[11px] text-blue-400 hover:text-blue-300 flex items-center gap-1 transition">
               <Upload className="w-3 h-3" />

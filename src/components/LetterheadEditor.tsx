@@ -6,6 +6,7 @@ import {
   Plus,
   Trash2,
   Upload,
+  HelpCircle,
 } from 'lucide-react';
 import { MFRDocument } from '../types/mfr';
 import { PRESET_SEALS } from '../services/presets/seals';
@@ -14,11 +15,13 @@ import { getFormattedMilitaryDate } from '../utils/formatters';
 interface LetterheadEditorProps {
   document: MFRDocument;
   onChange: (updated: MFRDocument) => void;
+  onOpenAbout?: (sectionId?: string) => void;
 }
 
 export const LetterheadEditor: React.FC<LetterheadEditorProps> = ({
   document,
   onChange,
+  onOpenAbout,
 }) => {
   const [newRef, setNewRef] = useState('');
 
@@ -59,9 +62,21 @@ export const LetterheadEditor: React.FC<LetterheadEditorProps> = ({
     <div className="space-y-5 text-xs text-slate-200">
       {/* Letterhead Header Lines */}
       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3">
-        <div className="flex items-center gap-2 text-slate-300 font-semibold uppercase tracking-wider text-[11px]">
-          <Building2 className="w-3.5 h-3.5 text-blue-400" />
-          <span>Department &amp; Unit Letterhead</span>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-slate-300 font-semibold uppercase tracking-wider text-[11px]">
+            <Building2 className="w-3.5 h-3.5 text-blue-400" />
+            <span>Department &amp; Unit Letterhead</span>
+          </div>
+          {onOpenAbout && (
+            <button
+              type="button"
+              onClick={() => onOpenAbout('letterhead')}
+              className="p-1 text-slate-400 hover:text-blue-300 transition"
+              title="View AFH 33-337 letterhead guidelines"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -114,6 +129,16 @@ export const LetterheadEditor: React.FC<LetterheadEditorProps> = ({
             <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
             <span>Letterhead Stamps &amp; Seals</span>
           </div>
+          {onOpenAbout && (
+            <button
+              type="button"
+              onClick={() => onOpenAbout('letterhead')}
+              className="p-1 text-slate-400 hover:text-blue-300 transition"
+              title="View AFH 33-337 seal standards"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -236,9 +261,21 @@ export const LetterheadEditor: React.FC<LetterheadEditorProps> = ({
       {/* Memorandum Header Fields */}
       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-slate-300 font-semibold uppercase tracking-wider text-[11px]">
-            Memorandum Details
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-slate-300 font-semibold uppercase tracking-wider text-[11px]">
+              Memorandum Details
+            </span>
+            {onOpenAbout && (
+              <button
+                type="button"
+                onClick={() => onOpenAbout('header-memo')}
+                className="p-1 text-slate-400 hover:text-blue-300 transition"
+                title="View AFH 33-337 memo formatting rules"
+              >
+                <HelpCircle className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => handleUpdate({ dateStr: getFormattedMilitaryDate() })}

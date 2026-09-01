@@ -44,6 +44,7 @@ export function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [aboutSection, setAboutSection] = useState<string>('overview');
   const [isGenerating, setIsGenerating] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
   const [toastMessage, setToastMessage] = useState<{
@@ -52,6 +53,11 @@ export function App() {
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleOpenAbout = (section: string = 'overview') => {
+    setAboutSection(section);
+    setIsAboutOpen(true);
+  };
 
   // Auto-save to localStorage & cookies
   useEffect(() => {
@@ -171,7 +177,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white">
       {/* Hidden file input for project import */}
       <input
         ref={fileInputRef}
@@ -186,11 +192,8 @@ export function App() {
         aiConfig={aiConfig}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenExport={() => setIsExportOpen(true)}
-        onOpenAbout={() => setIsAboutOpen(true)}
-        onPrint={printDocument}
-        onCopy={handleCopy}
+        onOpenAbout={handleOpenAbout}
         onNewDocument={handleNewDocument}
-        copySuccess={copySuccess}
       />
 
       {/* Toast Notification */}
@@ -234,6 +237,7 @@ export function App() {
             isGenerating={isGenerating}
             aiConfig={aiConfig}
             onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenAbout={handleOpenAbout}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
           />
@@ -275,6 +279,7 @@ export function App() {
       <AboutModal
         isOpen={isAboutOpen}
         onClose={() => setIsAboutOpen(false)}
+        initialSection={aboutSection}
       />
     </div>
   );
