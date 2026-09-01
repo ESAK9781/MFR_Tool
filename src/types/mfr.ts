@@ -11,6 +11,8 @@ export interface ParagraphBlock {
   subparagraphs: SubParagraph[];
 }
 
+export type SignerPosition = 'right' | 'left';
+
 export interface SignerBlock {
   id: string;
   name: string; // Full name, e.g. "JOHN Q. DOE" or "Jane M. Doe"
@@ -19,6 +21,8 @@ export interface SignerBlock {
   orgLine: string; // Institution line, e.g. "United States Air Force Academy"
   includeDigitalCacBox: boolean; // True for DoD CAC digital signature box, False for wet signature line
   customTimestamp?: string; // Optional custom DoD timestamp
+  position?: SignerPosition; // 'right' for Senior / Approving Official (4.5" mark), 'left' for Originator / Junior Official (left margin) per AFH 33-337
+  isOriginator?: boolean; // True if designated as originator/junior ranking official
 }
 
 export interface MFRDocument {

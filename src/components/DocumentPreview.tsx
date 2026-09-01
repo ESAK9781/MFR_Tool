@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { MFRDocument, ParagraphBlock, SubParagraph } from '../types/mfr';
 import { formatCacName, getDoDCacTimestamp } from '../utils/formatters';
-import { paginateMFRDocument, MFRPageData } from '../utils/pagination';
+import { paginateMFRDocument, MFRPageData, groupSignersIntoRows, SignerSlot } from '../utils/pagination';
 
 interface DocumentPreviewProps {
   document: MFRDocument;
@@ -69,6 +69,76 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   const editableClass = isEditMode
     ? 'hover:bg-blue-50/90 focus:bg-blue-50/90 focus:outline-none focus:ring-1 focus:ring-blue-400 rounded px-0.5 transition-colors'
     : '';
+
+  const renderSignerBlock = (slot: SignerSlot, side: 'left' | 'right') => {
+    const { signer, originalIndex: sIdx } = slot;
+    const cleanCac = signer.name ? formatCacName(signer.name) : 'FIRST.M.LAST';
+
+    return (
+      <div className="w-[305px] space-y-1 text-left">
+        {signer.includeDigitalCacBox ? (
+          <div
+            className="border-l-[1.5px] border-[#555555] pl-2 py-0.5 mb-2 font-sans text-[10px] leading-[12.5px] text-[#444444]"
+            style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}
+          >
+            <div>Digitally signed by</div>
+            <div className="font-bold text-black">{cleanCac}</div>
+            <div>
+              Date: {signer.customTimestamp || cacTimestamp}
+            </div>
+          </div>
+        ) : (
+          <div className="h-12" />
+        )}
+
+        <div className="text-[14px] leading-[18px]">
+          <div className="font-bold uppercase">
+            <span
+              contentEditable={isEditMode}
+              suppressContentEditableWarning
+              onBlur={(e) =>
+                updateSigner(sIdx, { name: e.currentTarget.textContent || '' })
+              }
+              className={`${editableClass} ${!signer.name && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+            >
+              {signer.name || (isEditMode ? 'FIRST M. LAST' : '')}
+            </span>
+            ,&nbsp;
+            <span
+              contentEditable={isEditMode}
+              suppressContentEditableWarning
+              onBlur={(e) =>
+                updateSigner(sIdx, { rankBranch: e.currentTarget.textContent || '' })
+              }
+              className={`${editableClass} ${!signer.rankBranch && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+            >
+              {signer.rankBranch || (isEditMode ? 'Rank, Branch' : '')}
+            </span>
+          </div>
+          <div
+            contentEditable={isEditMode}
+            suppressContentEditableWarning
+            onBlur={(e) =>
+              updateSigner(sIdx, { dutyTitle: e.currentTarget.textContent || '' })
+            }
+            className={`${editableClass} ${!signer.dutyTitle && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
+          >
+            {signer.dutyTitle || (isEditMode ? (side === 'left' ? 'Originator / Action Officer' : 'Duty Title') : '')}
+          </div>
+          <div
+            contentEditable={isEditMode}
+            suppressContentEditableWarning
+            onBlur={(e) =>
+              updateSigner(sIdx, { orgLine: e.currentTarget.textContent || '' })
+            }
+            className={`${editableClass} ${!signer.orgLine && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
+          >
+            {signer.orgLine || (isEditMode ? 'Organization Line' : '')}
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-col h-full bg-slate-950 overflow-hidden select-text">
@@ -413,83 +483,28 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                   })}
                 </div>
 
-                {/* 4. SIGNATURE FOOTERS (Only rendered on the final page) */}
+                {/* 4. SIGNATURE FOOTERS (Only rendered on the final page per AFH 33-337) */}
                 {page.isLastPage && page.signers.length > 0 && (
                   <div className="pt-4 space-y-4 break-inside-avoid text-left">
-                    {page.signers.map((signer, sIdx) => {
-                      const cleanCac = signer.name ? formatCacName(signer.name) : 'FIRST.M.LAST';
-
-                      return (
-                        <div
-                          key={signer.id || sIdx}
-                          className="grid grid-cols-[1fr_310px] items-start break-inside-avoid text-left"
-                        >
-                          <div />
-                          <div className="space-y-1 text-left">
-                            {signer.includeDigitalCacBox ? (
-                              <div
-                                className="border-l-[1.5px] border-[#555555] pl-2 py-0.5 mb-2 font-sans text-[10px] leading-[12.5px] text-[#444444]"
-                                style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}
-                              >
-                                <div>Digitally signed by</div>
-                                <div className="font-bold text-black">{cleanCac}</div>
-                                <div>
-                                  Date: {signer.customTimestamp || cacTimestamp}
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="h-12" />
-                            )}
-
-                            <div className="text-[14px] leading-[18px]">
-                              <div className="font-bold uppercase">
-                                <span
-                                  contentEditable={isEditMode}
-                                  suppressContentEditableWarning
-                                  onBlur={(e) =>
-                                    updateSigner(sIdx, { name: e.currentTarget.textContent || '' })
-                                  }
-                                  className={`${editableClass} ${!signer.name && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
-                                >
-                                  {signer.name || (isEditMode ? 'FIRST M. LAST' : '')}
-                                </span>
-                                ,&nbsp;
-                                <span
-                                  contentEditable={isEditMode}
-                                  suppressContentEditableWarning
-                                  onBlur={(e) =>
-                                    updateSigner(sIdx, { rankBranch: e.currentTarget.textContent || '' })
-                                  }
-                                  className={`${editableClass} ${!signer.rankBranch && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
-                                >
-                                  {signer.rankBranch || (isEditMode ? 'Rank, Branch' : '')}
-                                </span>
-                              </div>
-                              <div
-                                contentEditable={isEditMode}
-                                suppressContentEditableWarning
-                                onBlur={(e) =>
-                                  updateSigner(sIdx, { dutyTitle: e.currentTarget.textContent || '' })
-                                }
-                                className={`${editableClass} ${!signer.dutyTitle && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
-                              >
-                                {signer.dutyTitle || (isEditMode ? 'Duty Title' : '')}
-                              </div>
-                              <div
-                                contentEditable={isEditMode}
-                                suppressContentEditableWarning
-                                onBlur={(e) =>
-                                  updateSigner(sIdx, { orgLine: e.currentTarget.textContent || '' })
-                                }
-                                className={`${editableClass} ${!signer.orgLine && isEditMode ? 'text-slate-400 italic text-xs' : ''}`}
-                              >
-                                {signer.orgLine || (isEditMode ? 'Organization Line' : '')}
-                              </div>
-                            </div>
-                          </div>
+                    {groupSignersIntoRows(page.signers).map((row, rIdx) => (
+                      <div
+                        key={rIdx}
+                        className="grid grid-cols-[305px_1fr_305px] items-start break-inside-avoid text-left"
+                      >
+                        {/* Left Column (Originator / Junior at Left Margin) */}
+                        <div className="flex justify-start">
+                          {row.left ? renderSignerBlock(row.left, 'left') : null}
                         </div>
-                      );
-                    })}
+
+                        {/* Gap Spacer */}
+                        <div />
+
+                        {/* Right Column (Senior / Approving official at 4.5" mark) */}
+                        <div className="flex justify-end">
+                          {row.right ? renderSignerBlock(row.right, 'right') : null}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>

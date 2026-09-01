@@ -29,6 +29,65 @@ function estimateTextLines(text: string, charsPerLine: number = 88): number {
   return Math.max(1, Math.ceil(text.trim().length / charsPerLine));
 }
 
+export interface SignerSlot {
+  signer: SignerBlock;
+  originalIndex: number;
+}
+
+export interface SignerRow {
+  left?: SignerSlot;
+  right?: SignerSlot;
+}
+
+/**
+ * Groups signers into rows conforming to Tongue and Quill (AFH 33-337):
+ * - Left slot: Junior ranking / Originator (left margin)
+ * - Right slot: Senior / Approving official (4.5-inch mark)
+ * Adjacent/compatible Left and Right signers form side-by-side dual signature rows.
+ */
+export function groupSignersIntoRows(signers: SignerBlock[]): SignerRow[] {
+  if (!signers || signers.length === 0) return [];
+
+  const rows: SignerRow[] = [];
+  let currentLeft: SignerSlot | null = null;
+  let currentRight: SignerSlot | null = null;
+
+  for (let i = 0; i < signers.length; i++) {
+    const s = signers[i];
+    const isLeft = s.position === 'left' || s.isOriginator;
+
+    if (isLeft) {
+      if (!currentLeft) {
+        currentLeft = { signer: s, originalIndex: i };
+      } else {
+        rows.push({ left: currentLeft, right: currentRight || undefined });
+        currentLeft = { signer: s, originalIndex: i };
+        currentRight = null;
+      }
+    } else {
+      if (!currentRight) {
+        currentRight = { signer: s, originalIndex: i };
+      } else {
+        rows.push({ left: currentLeft || undefined, right: currentRight });
+        currentLeft = null;
+        currentRight = { signer: s, originalIndex: i };
+      }
+    }
+
+    if (currentLeft && currentRight) {
+      rows.push({ left: currentLeft, right: currentRight });
+      currentLeft = null;
+      currentRight = null;
+    }
+  }
+
+  if (currentLeft || currentRight) {
+    rows.push({ left: currentLeft || undefined, right: currentRight || undefined });
+  }
+
+  return rows;
+}
+
 /**
  * Splits an MFR document into discrete pages with granular section breaking:
  * Paragraphs and subparagraphs flow across page breaks rather than leaving large empty gaps.
@@ -36,11 +95,11 @@ function estimateTextLines(text: string, charsPerLine: number = 88): number {
 export function paginateMFRDocument(doc: MFRDocument): MFRPageData[] {
   // Page 1 budget: ~32 body lines available space
   // Continuation pages budget: ~44 body lines available space
-  // Signer block footprint: ~5 lines
+  // Signer block footprint: ~5 lines per row of signers
   const PAGE_1_CAPACITY = 32;
   const CONTINUATION_PAGE_CAPACITY = 44;
-  const signersCount = doc.signers && doc.signers.length > 0 ? doc.signers.length : 1;
-  const signatureCost = signersCount * 5;
+  const signerRowsCount = doc.signers && doc.signers.length > 0 ? groupSignersIntoRows(doc.signers).length : 1;
+  const signatureCost = signerRowsCount * 5;
 
   // 1. Calculate total document lines to see if entire document fits on 1 page
   let totalDocLines = 0;

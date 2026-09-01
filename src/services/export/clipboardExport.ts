@@ -1,5 +1,6 @@
 import { MFRDocument } from '../../types/mfr';
 import { formatCacName, getDoDCacTimestamp } from '../../utils/formatters';
+import { groupSignersIntoRows } from '../../utils/pagination';
 
 export function formatDocAsPlainText(doc: MFRDocument): string {
   let text = '';
@@ -27,13 +28,44 @@ export function formatDocAsPlainText(doc: MFRDocument): string {
   });
 
   const timestamp = getDoDCacTimestamp();
-  doc.signers.forEach((signer) => {
-    if (signer.includeDigitalCacBox) {
-      text += `    [Digitally signed by ${formatCacName(signer.name)} Date: ${signer.customTimestamp || timestamp}]\n`;
+  const rows = groupSignersIntoRows(doc.signers);
+  const RIGHT_INDENT = '                                        '; // 40 spaces ~4.5"
+
+  rows.forEach((row) => {
+    if (row.left && row.right) {
+      const l = row.left.signer;
+      const r = row.right.signer;
+      const pad = (s: string, len: number = 42) => s.padEnd(len, ' ');
+
+      if (l.includeDigitalCacBox || r.includeDigitalCacBox) {
+        const leftCac = l.includeDigitalCacBox ? `[Signed: ${formatCacName(l.name)}]` : '';
+        const rightCac = r.includeDigitalCacBox ? `[Signed: ${formatCacName(r.name)}]` : '';
+        text += `${pad(leftCac)}${rightCac}\n`;
+      }
+      const leftName = `${l.name.toUpperCase()}${l.rankBranch ? ', ' + l.rankBranch : ''}`;
+      const rightName = `${r.name.toUpperCase()}${r.rankBranch ? ', ' + r.rankBranch : ''}`;
+      text += `${pad(leftName)}${rightName}\n`;
+      text += `${pad(l.dutyTitle || '')}${r.dutyTitle || ''}\n`;
+      text += `${pad(l.orgLine || '')}${r.orgLine || ''}\n\n`;
+    } else if (row.left) {
+      const l = row.left.signer;
+      if (l.includeDigitalCacBox) {
+        text += `[Digitally signed by ${formatCacName(l.name)} Date: ${l.customTimestamp || timestamp}]\n`;
+      }
+      text += `${l.name.toUpperCase()}${l.rankBranch ? ', ' + l.rankBranch : ''}\n`;
+      if (l.dutyTitle) text += `${l.dutyTitle}\n`;
+      if (l.orgLine) text += `${l.orgLine}\n`;
+      text += '\n';
+    } else if (row.right) {
+      const r = row.right.signer;
+      if (r.includeDigitalCacBox) {
+        text += `${RIGHT_INDENT}[Digitally signed by ${formatCacName(r.name)} Date: ${r.customTimestamp || timestamp}]\n`;
+      }
+      text += `${RIGHT_INDENT}${r.name.toUpperCase()}${r.rankBranch ? ', ' + r.rankBranch : ''}\n`;
+      if (r.dutyTitle) text += `${RIGHT_INDENT}${r.dutyTitle}\n`;
+      if (r.orgLine) text += `${RIGHT_INDENT}${r.orgLine}\n`;
+      text += '\n';
     }
-    text += `    ${signer.name.toUpperCase()}, ${signer.rankBranch}\n`;
-    text += `    ${signer.dutyTitle}\n`;
-    text += `    ${signer.orgLine}\n\n`;
   });
 
   text += `\n${doc.mottoFooter}\n`;

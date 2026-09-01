@@ -78,7 +78,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
                 <strong>Subparagraph Indentation:</strong> Indented 24pt (0.33 in) with lowercase letters (<code className="bg-slate-800 px-1 py-0.5 rounded font-mono">a.</code>, <code className="bg-slate-800 px-1 py-0.5 rounded font-mono">b.</code>) and bold topic titles.
               </li>
               <li>
-                <strong>DoD CAC Signature Blocks:</strong> Standard digital CAC timestamp box with vertical left border or wet signature lines positioned 3.25 inches from the left margin.
+                <strong>DoD CAC &amp; Wet Signature Blocks:</strong> Standard digital CAC timestamp box with vertical left border or wet signature lines. Single/Senior signatures are placed 4.5 inches from the left edge (Right); Dual signatures place Junior Ranking / Originator officials at the left margin (Left).
               </li>
             </ul>
           </div>
