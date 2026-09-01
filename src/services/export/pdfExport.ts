@@ -65,12 +65,12 @@ export async function downloadPdfFromElement(
           curr = curr.offsetParent as HTMLElement;
         }
 
-        const widthPx = el.offsetWidth || 305;
-        const heightPx = el.offsetHeight || 48;
+        const widthPx = el.offsetWidth || 200;
+        const heightPx = el.offsetHeight || 38;
 
         const x = leftPx * pageScaleX;
-        const width = widthPx * pageScaleX * 0.75; // 3/4 standard block length
-        const height = heightPx * pageScaleY;
+        const width = widthPx * pageScaleX; // 150pt (3/4 of block)
+        const height = heightPx * pageScaleY; // 28.5pt
         const y = (pageHeightPx - topPx - heightPx) * pageScaleY;
 
         const fieldName = el.getAttribute('data-signer-name') || `Signature_${idx + 1}`;

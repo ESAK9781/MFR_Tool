@@ -86,11 +86,11 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 ? `Signature_Originator_${sIdx + 1}`
                 : `Signature_Approver_${sIdx + 1}`
             }
-            className="mfr-acrobat-sig-field h-12 w-[305px] mb-1 flex items-center justify-start select-none"
+            className="mfr-acrobat-sig-field h-10 w-[200px] mb-1.5 flex items-center justify-start select-none"
           >
             {isEditMode ? (
-              <div className="w-full border border-dashed border-blue-400/60 bg-blue-50/50 rounded px-2 py-1 text-[10px] text-blue-800 font-sans">
-                🛡️ Acrobat CAC Signature Field
+              <div className="w-full border border-dashed border-blue-400/60 bg-blue-50/50 rounded px-2 py-0.5 text-[9px] text-blue-800 font-sans">
+                🛡️ Acrobat CAC Field
               </div>
             ) : null}
           </div>
@@ -110,21 +110,25 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
         )}
 
         {sigType === 'drawn_signature' && (
-          <div className="h-12 flex items-end mb-1">
-            {signer.signatureDataUrl ? (
-              <img
-                src={signer.signatureDataUrl}
-                alt="Signature"
-                className="max-h-12 max-w-[200px] object-contain"
-              />
-            ) : (
-              <div className="h-12" />
-            )}
+          <div className="mb-2">
+            <div className="h-10 flex items-end">
+              {signer.signatureDataUrl ? (
+                <img
+                  src={signer.signatureDataUrl}
+                  alt="Signature"
+                  className="max-h-10 max-w-[200px] object-contain mb-[-2px]"
+                />
+              ) : null}
+            </div>
+            <div className="border-b border-black w-[200px]" />
           </div>
         )}
 
         {sigType === 'wet_blank' && (
-          <div className="h-12" />
+          <div className="mb-2">
+            <div className="h-10" />
+            <div className="border-b border-black w-[200px]" />
+          </div>
         )}
 
         <div className="text-[14px] leading-[18px]">
