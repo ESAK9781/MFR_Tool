@@ -45,6 +45,40 @@ export async function downloadPdfFromElement(
   }
 
   try {
+    // 1. Measure exact Acrobat signature field coordinates on the last page before canvas capture
+    const sigCoords: { fieldName: string; x: number; y: number; width: number; height: number; pageIndex?: number }[] = [];
+    const lastPageEl = pageElements[pageElements.length - 1];
+    if (lastPageEl) {
+      const pageRect = lastPageEl.getBoundingClientRect();
+      const pageScaleX = 612 / lastPageEl.offsetWidth;
+      const pageScaleY = 792 / lastPageEl.offsetHeight;
+
+      const sigElements = lastPageEl.querySelectorAll<HTMLElement>('.mfr-acrobat-sig-field');
+      sigElements.forEach((el, idx) => {
+        const elRect = el.getBoundingClientRect();
+        const leftPx = elRect.left - pageRect.left;
+        const topPx = elRect.top - pageRect.top;
+        const widthPx = elRect.width;
+        const heightPx = elRect.height;
+
+        const x = leftPx * pageScaleX;
+        const width = widthPx * pageScaleX;
+        const height = heightPx * pageScaleY;
+        const y = (lastPageEl.offsetHeight - topPx - heightPx) * pageScaleY;
+
+        const fieldName = el.getAttribute('data-signer-name') || `Signature_${idx + 1}`;
+
+        sigCoords.push({
+          fieldName,
+          x,
+          y,
+          width,
+          height,
+          pageIndex: pageElements.length - 1,
+        });
+      });
+    }
+
     for (let i = 0; i < pageElements.length; i++) {
       const pageEl = pageElements[i];
 
@@ -76,6 +110,15 @@ export async function downloadPdfFromElement(
               'focus:ring-blue-400'
             );
           });
+          // Clear acrobat signature box placeholder text so the background image is clean
+          clonedDoc.querySelectorAll('.mfr-acrobat-sig-field').forEach((el) => {
+            (el as HTMLElement).innerHTML = '';
+            (el as HTMLElement).style.borderLeft = '1.5px solid #555555';
+            (el as HTMLElement).style.borderTop = '1px dashed #cccccc';
+            (el as HTMLElement).style.borderRight = '1px dashed #cccccc';
+            (el as HTMLElement).style.borderBottom = '1px dashed #cccccc';
+            (el as HTMLElement).style.background = 'transparent';
+          });
         },
       });
 
@@ -88,7 +131,9 @@ export async function downloadPdfFromElement(
     const rawArrayBuffer = pdf.output('arraybuffer');
     let finalPdfBytes: Uint8Array = new Uint8Array(rawArrayBuffer);
 
-    if (doc) {
+    if (sigCoords.length > 0) {
+      finalPdfBytes = await injectAcrobatSignatureFields(finalPdfBytes, sigCoords);
+    } else if (doc) {
       finalPdfBytes = await injectAcrobatSignatureFields(finalPdfBytes, doc);
     }
 

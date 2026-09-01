@@ -1,18 +1,23 @@
-import { PDFDocument, PDFName, PDFDict, PDFArray, PDFHexString, PDFNumber } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFDict, PDFArray, PDFString, PDFNumber } from 'pdf-lib';
 import { MFRDocument } from '../../types/mfr';
 import { groupSignersIntoRows } from '../../utils/pagination';
 
+export interface AcrobatSigFieldCoord {
+  fieldName: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  pageIndex?: number;
+}
+
 /**
- * Injects ISO 32000-1 compliant AcroForm Digital Signature widgets (/FT /Sig)
- * into the exported PDF document at exact coordinates corresponding to the signer blocks.
- *
- * When opened in Adobe Acrobat or Acrobat Reader:
- * - Acrobat displays interactive clickable digital signature boxes.
- * - The user can click to sign using their physical DoD CAC card & PKI certificate.
+ * Injects ISO 32000-1 compliant AcroForm Digital Signature fields (/FT /Sig)
+ * directly into the PDF document for Adobe Acrobat / Acrobat Reader CAC signing.
  */
 export async function injectAcrobatSignatureFields(
   pdfBytes: Uint8Array,
-  doc: MFRDocument
+  docOrCoords: MFRDocument | AcrobatSigFieldCoord[]
 ): Promise<Uint8Array> {
   try {
     const pdfDoc = await PDFDocument.load(pdfBytes);
@@ -21,91 +26,114 @@ export async function injectAcrobatSignatureFields(
 
     const lastPage = pages[pages.length - 1];
 
-    // Group signers into rows conforming to Tongue and Quill
-    const rows = groupSignersIntoRows(doc.signers);
-    if (rows.length === 0) return pdfBytes;
+    // 1. Ensure AcroForm dictionary exists in the document catalog with SigFlags 3
+    const acroFormRefOrDict = pdfDoc.catalog.get(PDFName.of('AcroForm'));
+    let acroForm: PDFDict;
 
-    // Ensure AcroForm dictionary exists in the document catalog
-    let acroForm = pdfDoc.catalog.lookup(PDFName.of('AcroForm'), PDFDict);
-    if (!acroForm) {
+    if (!acroFormRefOrDict) {
       acroForm = pdfDoc.context.obj({
         Fields: [],
         SigFlags: 3, // 1 (SignaturesExist) | 2 (AppendOnly)
       });
-      pdfDoc.catalog.set(PDFName.of('AcroForm'), acroForm);
+      const acroFormRef = pdfDoc.context.register(acroForm);
+      pdfDoc.catalog.set(PDFName.of('AcroForm'), acroFormRef);
     } else {
+      acroForm = pdfDoc.context.lookup(acroFormRefOrDict, PDFDict);
       acroForm.set(PDFName.of('SigFlags'), PDFNumber.of(3));
     }
 
-    let fields = acroForm.lookup(PDFName.of('Fields'), PDFArray);
+    // 2. Ensure Fields array exists in AcroForm
+    let fields = pdfDoc.context.lookup(acroForm.get(PDFName.of('Fields')), PDFArray);
     if (!fields) {
       fields = pdfDoc.context.obj([]);
       acroForm.set(PDFName.of('Fields'), fields);
     }
 
-    // Coordinates in PDF points (72 DPI, origin at bottom-left)
-    // 816px width maps to 612pt: ratio = 612 / 816 = 0.75
-    const leftMargin = 67.5; // 90px * 0.75
-    const colWidth = 228.75; // 305px * 0.75
-    const rightColX = 315.75; // (90 + 331)px * 0.75
-    const sigBoxHeight = 36;
+    let coordsToAdd: AcrobatSigFieldCoord[] = [];
 
-    const totalRows = rows.length;
-    let sigFieldCount = 0;
+    if (Array.isArray(docOrCoords)) {
+      coordsToAdd = docOrCoords;
+    } else {
+      // Calculate coordinates from document structure as fallback
+      const doc = docOrCoords;
+      const rows = groupSignersIntoRows(doc.signers);
+      const leftMargin = 67.5; // 90px * 0.75
+      const colWidth = 228.75; // 305px * 0.75
+      const rightColX = 315.75; // (90 + 331)px * 0.75
+      const sigBoxHeight = 36;
+      const totalRows = rows.length;
 
-    rows.forEach((row, rIdx) => {
-      // Row 0 is the topmost signature row, (totalRows - 1) is the bottommost
-      const rowOffsetFromBottom = 75 + (totalRows - 1 - rIdx) * 78;
-      const sigY = rowOffsetFromBottom + 36; // Position directly on the signature line
+      rows.forEach((row, rIdx) => {
+        const rowOffsetFromBottom = 75 + (totalRows - 1 - rIdx) * 78;
+        const sigY = rowOffsetFromBottom + 36;
 
-      const addFieldForSigner = (
-        slot: { signer: any; originalIndex: number },
-        isLeft: boolean
-      ) => {
-        const s = slot.signer;
-        // Default to 'acrobat_cac' if not explicitly set
-        const sigType = s.signatureType || (s.includeDigitalCacBox ? 'stamped_cac' : 'acrobat_cac');
-
-        if (sigType !== 'acrobat_cac') {
-          return; // Pre-stamped or drawn signatures are already visually rasterized
+        if (row.left) {
+          const s = row.left.signer;
+          const sigType = s.signatureType || (s.includeDigitalCacBox ? 'stamped_cac' : 'acrobat_cac');
+          if (sigType === 'acrobat_cac') {
+            coordsToAdd.push({
+              fieldName: `Signature_Originator_${row.left.originalIndex + 1}`,
+              x: leftMargin,
+              y: sigY,
+              width: colWidth,
+              height: sigBoxHeight,
+              pageIndex: pages.length - 1,
+            });
+          }
         }
 
-        sigFieldCount++;
-        const x = isLeft ? leftMargin : rightColX;
-        const fieldName = isLeft
-          ? `Signature_Originator_${slot.originalIndex + 1}`
-          : `Signature_Approver_${slot.originalIndex + 1}`;
+        if (row.right) {
+          const s = row.right.signer;
+          const sigType = s.signatureType || (s.includeDigitalCacBox ? 'stamped_cac' : 'acrobat_cac');
+          if (sigType === 'acrobat_cac') {
+            coordsToAdd.push({
+              fieldName: `Signature_Approver_${row.right.originalIndex + 1}`,
+              x: rightColX,
+              y: sigY,
+              width: colWidth,
+              height: sigBoxHeight,
+              pageIndex: pages.length - 1,
+            });
+          }
+        }
+      });
+    }
 
-        const sigAnnot = pdfDoc.context.obj({
-          Type: 'Annot',
-          Subtype: 'Widget',
-          FT: 'Sig',
-          T: PDFHexString.fromText(fieldName),
-          Rect: [x, sigY, x + colWidth, sigY + sigBoxHeight],
-          F: 4, // Flag 4 = Printable in Adobe Acrobat
-          P: lastPage.ref,
-        });
-
-        const sigAnnotRef = pdfDoc.context.register(sigAnnot);
-        lastPage.node.addAnnot(sigAnnotRef);
-        fields.push(sigAnnotRef);
-      };
-
-      if (row.left) {
-        addFieldForSigner(row.left, true);
-      }
-      if (row.right) {
-        addFieldForSigner(row.right, false);
-      }
-    });
-
-    if (sigFieldCount === 0) {
+    if (coordsToAdd.length === 0) {
       return pdfBytes;
     }
+
+    // 3. Inject each signature widget into the target page
+    coordsToAdd.forEach((coord, idx) => {
+      const pageIdx =
+        coord.pageIndex !== undefined && coord.pageIndex < pages.length
+          ? coord.pageIndex
+          : pages.length - 1;
+      const targetPage = pages[pageIdx];
+
+      const minX = coord.x;
+      const minY = coord.y;
+      const maxX = coord.x + coord.width;
+      const maxY = coord.y + coord.height;
+
+      const sigAnnot = pdfDoc.context.obj({
+        Type: 'Annot',
+        Subtype: 'Widget',
+        FT: 'Sig',
+        T: PDFString.of(coord.fieldName || `Signature_${idx + 1}`),
+        Rect: [minX, minY, maxX, maxY],
+        F: 4, // Flag 4 = Printable in Adobe Acrobat
+        P: targetPage.ref,
+      });
+
+      const sigAnnotRef = pdfDoc.context.register(sigAnnot);
+      targetPage.node.addAnnot(sigAnnotRef);
+      fields.push(sigAnnotRef);
+    });
 
     return await pdfDoc.save();
   } catch (error) {
     console.error('Failed to inject interactive Acrobat signature fields:', error);
-    return pdfBytes; // Gracefully fallback to base PDF
+    return pdfBytes;
   }
 }
