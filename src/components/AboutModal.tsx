@@ -136,8 +136,9 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                 </div>
                 <ul className="space-y-1 list-disc pl-4 text-xs text-slate-400">
                   <li>Page Size: US Letter (8.5&quot; &times; 11&quot;)</li>
-                  <li>Left &amp; Right Margins: 1.0 inch</li>
-                  <li>Top &amp; Bottom Margins: ~0.8 to 1.0 inch</li>
+                  <li>Margins: 1.0 inch on Left, Right, and Bottom</li>
+                  <li>Page 1: Never numbered per AFH 33-337</li>
+                  <li>Continuation Pages: Top-right number (0.5&quot; from top, flush right)</li>
                 </ul>
               </div>
               <div className="bg-slate-900/90 p-4 rounded-xl border border-slate-800 space-y-1.5">
@@ -146,8 +147,9 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                 </div>
                 <ul className="space-y-1 list-disc pl-4 text-xs text-slate-400">
                   <li>Header: Helvetica/Arial Bold in USAF Blue</li>
-                  <li>Body Text: Times New Roman 11pt/12pt</li>
+                  <li>Body Text: Times New Roman 12pt (10.5-12pt allowed)</li>
                   <li>Line Spacing: Single space with 1 blank line between paragraphs</li>
+                  <li>Signature Block: Regular weight (not bold); Title Case rank</li>
                 </ul>
               </div>
             </div>
@@ -209,20 +211,18 @@ export const AboutModal: React.FC<AboutModalProps> = ({
             <div className="space-y-3">
               <div className="bg-slate-900/90 p-4 rounded-xl border border-slate-800 space-y-1.5">
                 <div className="font-semibold text-white text-xs uppercase tracking-wider text-blue-300">
-                  Date &amp; Header Formatting
+                  MFR vs. Official Memorandum Formats
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  • <strong>Document Date:</strong> Standard military date format:{' '}
-                  <code className="text-emerald-300 font-mono">DD Month YYYY</code> (e.g.{' '}
-                  <code className="text-emerald-300 font-mono">1 September 2026</code>).
+                  • <strong>Memorandum for Record (MFR):</strong> In-house record. Begins with{' '}
+                  <code className="text-white font-mono">MEMORANDUM FOR RECORD</code> and{' '}
+                  <strong className="text-emerald-300">does NOT use a FROM: line</strong> per AFH 33-337 (the originator is defined in the signature block).
                   <br />
-                  • <strong>Memo Header:</strong> Usually{' '}
-                  <code className="text-white font-mono">MEMORANDUM FOR RECORD</code>, or directed to a specific group, e.g.{' '}
-                  <code className="text-white font-mono">MEMORANDUM FOR ALL CADET SQUADRON 07 PERSONNEL</code>.
+                  • <strong>Official Memorandum:</strong> Used for external/unit correspondence. Uses{' '}
+                  <code className="text-white font-mono">MEMORANDUM FOR [RECIPIENT]</code> followed by{' '}
+                  <code className="text-white font-mono">FROM: [OFFICE SYMBOL]</code>.
                   <br />
-                  • <strong>FROM (Office Symbol):</strong> Standard organizational office symbol (e.g.{' '}
-                  <code className="text-white font-mono">HQ USAFA/CW</code> or{' '}
-                  <code className="text-white font-mono">CS-07/CC</code>).
+                  • <strong>Spacing:</strong> Double-space (one blank line) between header elements.
                 </p>
               </div>
 
@@ -231,11 +231,11 @@ export const AboutModal: React.FC<AboutModalProps> = ({
                   Subject &amp; Governing References
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  • <strong>SUBJECT:</strong> Concise, uppercase description of the memorandum topic.
+                  • <strong>SUBJECT:</strong> Concise uppercase description of the memorandum topic.
                   <br />
-                  • <strong>References:</strong> Listed in order of authority (e.g.{' '}
-                  <code className="text-blue-300 font-mono">AFH 33-337</code>,{' '}
-                  <code className="text-blue-300 font-mono">DAFI 33-360</code>).
+                  • <strong>References:</strong> If multiple, listed vertically with lettered items:{' '}
+                  <code className="text-blue-300 font-mono">(a) [Pub 1]</code>,{' '}
+                  <code className="text-blue-300 font-mono">(b) [Pub 2]</code>.
                 </p>
               </div>
             </div>
@@ -253,22 +253,18 @@ export const AboutModal: React.FC<AboutModalProps> = ({
             <div className="space-y-3">
               <div className="bg-slate-900/90 p-4 rounded-xl border border-slate-800 space-y-1.5">
                 <div className="font-semibold text-white text-xs uppercase tracking-wider text-blue-300">
-                  Numbering Hierarchy
+                  Numbering &amp; Run-Over Flush-Left Rule
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  • <strong>Primary Paragraphs:</strong> Numbered sequentially:{' '}
+                  • <strong>Primary Paragraphs:</strong> Numbered sequentially ({' '}
                   <code className="text-white font-mono font-bold">1.</code>,{' '}
-                  <code className="text-white font-mono font-bold">2.</code>,{' '}
-                  <code className="text-white font-mono font-bold">3.</code>
+                  <code className="text-white font-mono font-bold">2.</code>), flush left. Single-paragraph memos are unnumbered.
                   <br />
-                  • <strong>Primary Subparagraphs:</strong> Indented with lowercase letters:{' '}
+                  • <strong>Subparagraphs:</strong> First line indented with lowercase letters ({' '}
                   <code className="text-white font-mono font-bold">a.</code>,{' '}
-                  <code className="text-white font-mono font-bold">b.</code>,{' '}
-                  <code className="text-white font-mono font-bold">c.</code>
+                  <code className="text-white font-mono font-bold">b.</code>).
                   <br />
-                  • <strong>Secondary Subparagraphs:</strong> Parenthesized numbers:{' '}
-                  <code className="text-white font-mono font-bold">(1)</code>,{' '}
-                  <code className="text-white font-mono font-bold">(2)</code>
+                  • <strong>Flush-Left Run-Over:</strong> All second and subsequent lines of text for all paragraphs and subparagraphs begin flush with the left margin.
                 </p>
               </div>
 

@@ -74,6 +74,7 @@ export interface LetterheadPreferences {
   unitLine1?: string;
   unitLine2?: string;
   fromOffice?: string;
+  memoType?: 'mfr' | 'official';
   leftSealUrl?: string | null;
   rightSealUrl?: string | null;
   mottoFooter?: string;
@@ -389,6 +390,7 @@ export function getCleanBlankDocument(): MFRDocument {
     rightSealUrl: null,
     fromOffice: '',
     memoFor: 'MEMORANDUM FOR RECORD',
+    memoType: 'mfr',
     subject: '',
     references: [],
     paragraphs: [
@@ -432,7 +434,8 @@ export function getDefaultDocument(): MFRDocument {
     leftSealUrl: cachedPrefs.leftSealUrl !== undefined ? cachedPrefs.leftSealUrl : null,
     rightSealUrl: cachedPrefs.rightSealUrl !== undefined ? cachedPrefs.rightSealUrl : null,
     fromOffice: cachedPrefs.fromOffice !== undefined ? cachedPrefs.fromOffice : '',
-    memoFor: 'MEMORANDUM FOR RECORD',
+    memoFor: cachedPrefs.memoType === 'official' ? (cachedPrefs.fromOffice ? 'MEMORANDUM FOR' : 'MEMORANDUM FOR RECORD') : 'MEMORANDUM FOR RECORD',
+    memoType: cachedPrefs.memoType || 'mfr',
     subject: '',
     references: [],
     paragraphs: [
@@ -541,6 +544,9 @@ export function loadSavedDocument(): MFRDocument {
       if (!parsed.fromOffice && cachedPrefs.fromOffice) parsed.fromOffice = cachedPrefs.fromOffice;
       if (parsed.leftSealUrl === undefined && cachedPrefs.leftSealUrl !== undefined) parsed.leftSealUrl = cachedPrefs.leftSealUrl;
       if (parsed.rightSealUrl === undefined && cachedPrefs.rightSealUrl !== undefined) parsed.rightSealUrl = cachedPrefs.rightSealUrl;
+      if (parsed.memoType === undefined) {
+        parsed.memoType = (parsed.fromOffice && !parsed.memoFor?.includes('RECORD')) ? 'official' : 'mfr';
+      }
       if (!parsed.mottoFooter && cachedPrefs.mottoFooter) parsed.mottoFooter = cachedPrefs.mottoFooter;
       return parsed;
     }
@@ -560,6 +566,7 @@ export function saveCurrentDocument(doc: MFRDocument): void {
       unitLine1: doc.unitLine1,
       unitLine2: doc.unitLine2,
       fromOffice: doc.fromOffice,
+      memoType: doc.memoType,
       leftSealUrl: doc.leftSealUrl,
       rightSealUrl: doc.rightSealUrl,
       mottoFooter: doc.mottoFooter,

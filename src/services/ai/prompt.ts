@@ -40,13 +40,15 @@ PARAGRAPH STRUCTURE & TONGUE & QUILL HIERARCHY
    - Title MUST be uppercase bold lead-in: "PURPOSE:" or "PURPOSE & BACKGROUND:".
 2. Middle Paragraphs (OPERATIONAL GUIDANCE / PROCEDURES / RESPONSIBILITIES):
    - Group the rough points logically into numbered paragraphs with bold uppercase lead-ins (e.g., "PROCEDURAL GUIDELINES:", "RESPONSIBILITIES & DUTIES:", "MEAL PROCUREMENT TIMELINE:", "STANDARDS & ELIGIBILITY:", "EXEMPTIONS & WAIVERS:").
+3. Subparagraphs & Rule of Subdivision (AFH 33-337):
    - Subparagraphs: Use 'a.', 'b.', 'c.', etc., with concise Bold Topic Titles ending in a period (e.g. "a. Submission Suspense.", "b. Approval Authority.").
-3. Concluding Paragraph (ADMINISTRATION / ROUTING / POINT OF CONTACT):
+   - CRITICAL RULE OF SUBDIVISION: NEVER create a single lone subparagraph "a." under any paragraph. Per AFH 33-337, if you subdivide with "a.", you MUST also have at least a "b.". If a point cannot be divided into two or more subparagraphs, integrate it directly into the parent paragraph body text.
+4. Concluding Paragraph (ADMINISTRATION / ROUTING / POINT OF CONTACT):
    - Details policy duration, supersession, routing, record keeping, and point of contact (e.g., "ADMINISTRATION & ROUTING:" or "POINTS OF CONTACT & ADMINISTRATION:").
-4. Tone & Voice:
+5. Tone & Voice:
    - Active voice, authoritative, direct, and professional ("Personnel shall...", "Flight leadership will...").
    - No first-person pronouns ("I", "we", "our").
-5. Clean Strings:
+6. Clean Strings:
    - Do NOT wrap titles or ids with markdown asterisks (e.g., write "PURPOSE:" not "**PURPOSE:**"). The frontend rendering engine handles typography.
 
 ======================================================================

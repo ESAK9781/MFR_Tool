@@ -232,6 +232,22 @@ export const ParagraphsEditor: React.FC<ParagraphsEditorProps> = ({
                 </div>
               ))}
 
+              {/* Rule of Subdivision Warning (AFH 33-337) */}
+              {p.subparagraphs.length === 1 && (
+                <div className="bg-amber-950/40 border border-amber-500/40 text-amber-300 rounded-lg p-2 text-[11px] flex items-center justify-between gap-2">
+                  <span>
+                    ⚠️ <strong>Rule of Subdivision (AFH 33-337):</strong> A paragraph cannot have only one subparagraph. You must have a &quot;b.&quot; if you have an &quot;a.&quot;.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleAddSubparagraph(pIdx)}
+                    className="shrink-0 px-2 py-0.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/50 rounded font-semibold text-[10px]"
+                  >
+                    + Add &quot;b.&quot;
+                  </button>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() => handleAddSubparagraph(pIdx)}

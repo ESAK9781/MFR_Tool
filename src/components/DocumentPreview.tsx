@@ -132,18 +132,18 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
         )}
 
         <div className="text-[14px] leading-[18px]">
-          <div className="font-bold uppercase">
+          <div>
             <span
               contentEditable={isEditMode}
               suppressContentEditableWarning
               onBlur={(e) =>
                 updateSigner(sIdx, { name: e.currentTarget.textContent || '' })
               }
-              className={`${editableClass} ${!signer.name && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+              className={`uppercase ${editableClass} ${!signer.name && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
             >
               {signer.name || (isEditMode ? 'FIRST M. LAST' : '')}
             </span>
-            ,&nbsp;
+            {(signer.rankBranch || isEditMode) && <>,&nbsp;</>}
             <span
               contentEditable={isEditMode}
               suppressContentEditableWarning
@@ -179,6 +179,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
       </div>
     );
   };
+
+  const isOfficialMemo =
+    doc.memoType === 'official' ||
+    (Boolean(doc.fromOffice) && !doc.memoFor?.includes('RECORD'));
 
   return (
     <div className="flex flex-col h-full bg-slate-950 overflow-hidden select-text">
@@ -252,7 +256,9 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             <div
               key={page.pageNumber}
               id={`mfr-page-${page.pageNumber}`}
-              className="mfr-sheet-page w-[816px] min-h-[1056px] bg-white text-black shadow-2xl p-[68px_90px_54px_90px] flex flex-col justify-between relative box-border font-serif select-text text-left"
+              className={`mfr-sheet-page w-[816px] min-h-[1056px] bg-white text-black shadow-2xl ${
+                page.isFirstPage ? 'pt-[54px]' : 'pt-[48px]'
+              } px-[96px] pb-[96px] flex flex-col justify-between relative box-border font-serif select-text text-left`}
               style={{
                 fontFamily: '"Times New Roman", Times, serif',
                 letterSpacing: '0px',
@@ -262,6 +268,13 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             >
               {/* PAGE CONTENT CONTAINER */}
               <div className="space-y-3.5 text-[14.5px] leading-[21px] text-[#111111] text-left">
+                {/* Continuation Page Header: Page number 0.5" from top, flush right per AFH 33-337 */}
+                {!page.isFirstPage && (
+                  <div className="text-right text-[14.5px] leading-none mb-6 select-none font-serif text-black pr-0">
+                    {page.pageNumber}
+                  </div>
+                )}
+
                 {/* 1. FIRST PAGE HEADER */}
                 {page.isFirstPage && (
                   <>
@@ -344,28 +357,31 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       </span>
                     </div>
 
-                    {/* Header Block (MEMO FOR, FROM, SUBJECT, REFERENCES) */}
-                    <div className="space-y-1.5 pt-1 text-left">
+                    {/* Header Block (MEMO FOR, FROM, SUBJECT, REFERENCES) - Double-spaced between items per AFH 33-337 */}
+                    <div className="space-y-3 pt-1 text-left">
                       <div
                         contentEditable={isEditMode}
                         suppressContentEditableWarning
                         onBlur={(e) => updateField({ memoFor: e.currentTarget.textContent || '' })}
                         className={`font-bold text-[14.5px] uppercase tracking-wide inline-block ${editableClass}`}
                       >
-                        {doc.memoFor || 'MEMORANDUM FOR RECORD'}
+                        {doc.memoFor || (isOfficialMemo ? 'MEMORANDUM FOR ' : 'MEMORANDUM FOR RECORD')}
                       </div>
 
-                      <div className="flex items-baseline">
-                        <span className="font-bold min-w-[76px] inline-block">FROM:</span>
-                        <span
-                          contentEditable={isEditMode}
-                          suppressContentEditableWarning
-                          onBlur={(e) => updateField({ fromOffice: e.currentTarget.textContent || '' })}
-                          className={`flex-1 ${editableClass} ${!doc.fromOffice && isEditMode ? 'text-slate-400 italic font-sans text-xs' : ''}`}
-                        >
-                          {doc.fromOffice || (isEditMode ? '[OFFICE SYMBOL]' : '')}
-                        </span>
-                      </div>
+                      {/* FROM line: only rendered for Official Memorandum (omitted on MFRs per AFH 33-337) */}
+                      {isOfficialMemo && (
+                        <div className="flex items-baseline">
+                          <span className="font-bold min-w-[76px] inline-block">FROM:</span>
+                          <span
+                            contentEditable={isEditMode}
+                            suppressContentEditableWarning
+                            onBlur={(e) => updateField({ fromOffice: e.currentTarget.textContent || '' })}
+                            className={`flex-1 ${editableClass} ${!doc.fromOffice && isEditMode ? 'text-slate-400 italic font-sans text-xs' : ''}`}
+                          >
+                            {doc.fromOffice || (isEditMode ? '[OFFICE SYMBOL]' : '')}
+                          </span>
+                        </div>
+                      )}
 
                       <div className="flex items-baseline">
                         <span className="font-bold min-w-[76px] inline-block">SUBJECT:</span>
@@ -380,20 +396,46 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       </div>
 
                       {doc.references && doc.references.length > 0 && (
-                        <div className="flex items-baseline">
-                          <span className="font-bold min-w-[76px] inline-block">References:</span>
-                          <span
-                            contentEditable={isEditMode}
-                            suppressContentEditableWarning
-                            onBlur={(e) => {
-                              const raw = e.currentTarget.textContent || '';
-                              const parsed = raw.split(',').map((r) => r.trim()).filter(Boolean);
-                              updateField({ references: parsed });
-                            }}
-                            className={`flex-1 ${editableClass}`}
-                          >
-                            {doc.references.join(', ')}
-                          </span>
+                        <div className="pt-0.5 text-left">
+                          {doc.references.length === 1 ? (
+                            <div className="flex items-baseline gap-2">
+                              <span className="font-bold min-w-[76px] inline-block">References:</span>
+                              <span
+                                contentEditable={isEditMode}
+                                suppressContentEditableWarning
+                                onBlur={(e) => {
+                                  const text = e.currentTarget.textContent || '';
+                                  updateField({ references: [text] });
+                                }}
+                                className={`flex-1 ${editableClass}`}
+                              >
+                                (a) {doc.references[0]}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="flex items-start">
+                              <span className="font-bold min-w-[76px] inline-block">References:</span>
+                              <div className="flex-1 space-y-0.5">
+                                {doc.references.map((ref, rIdx) => (
+                                  <div key={rIdx} className="flex items-baseline gap-2">
+                                    <span className="font-semibold">({String.fromCharCode(97 + rIdx)})</span>
+                                    <span
+                                      contentEditable={isEditMode}
+                                      suppressContentEditableWarning
+                                      onBlur={(e) => {
+                                        const updated = [...doc.references];
+                                        updated[rIdx] = e.currentTarget.textContent || '';
+                                        updateField({ references: updated });
+                                      }}
+                                      className={`flex-1 ${editableClass}`}
+                                    >
+                                      {ref}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -448,11 +490,15 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                           </div>
                         )}
 
-                        {/* Subparagraphs on this page */}
+                        {/* Subparagraphs on this page (First line indented 1.75rem, run-over lines flush left per AFH 33-337) */}
                         {item.subparagraphs && item.subparagraphs.length > 0 && (
-                          <div className="pl-8 space-y-1.5 text-left">
+                          <div className="space-y-2 text-left">
                             {item.subparagraphs.map(({ subparagraph: sub, originalSubIndex: subIdx }) => (
-                              <div key={subIdx} className="text-left leading-[21px]">
+                              <div
+                                key={subIdx}
+                                className="text-left leading-[21px]"
+                                style={{ textIndent: '1.75rem' }}
+                              >
                                 <span
                                   contentEditable={isEditMode}
                                   suppressContentEditableWarning
@@ -461,7 +507,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                                       id: e.currentTarget.textContent?.trim() || '',
                                     })
                                   }
-                                  className={`font-bold mr-2 inline-block ${editableClass}`}
+                                  className={`font-bold mr-2 inline ${editableClass}`}
                                 >
                                   {sub.id}
                                 </span>
@@ -474,7 +520,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                                         title: e.currentTarget.textContent?.trim() || '',
                                       })
                                     }
-                                    className={`font-bold mr-1.5 inline-block ${editableClass} ${!sub.title && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
+                                    className={`font-bold mr-1.5 inline ${editableClass} ${!sub.title && isEditMode ? 'text-slate-400 italic font-normal text-xs' : ''}`}
                                   >
                                     {sub.title || (isEditMode ? '[Sub-topic.]' : '')}
                                   </span>
@@ -500,9 +546,9 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                   })}
                 </div>
 
-                {/* 4. SIGNATURE FOOTERS (Only rendered on the final page per AFH 33-337) */}
+                {/* 4. SIGNATURE FOOTERS (Only rendered on the final page per AFH 33-337, placed on 5th line below text) */}
                 {page.isLastPage && page.signers.length > 0 && (
-                  <div className="pt-4 space-y-4 break-inside-avoid text-left">
+                  <div className="pt-10 space-y-4 break-inside-avoid text-left">
                     {groupSignersIntoRows(page.signers).map((row, rIdx) => (
                       <div
                         key={rIdx}
@@ -526,28 +572,23 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 )}
               </div>
 
-              {/* 5. RUNNING FOOTER ON EVERY PAGE (Motto & Page Counter) */}
-              <div className="mt-6 pt-3 border-t-0 flex items-center justify-between text-[11px] shrink-0 select-none">
-                <div className="w-16" />
-                <div
-                  contentEditable={isEditMode}
-                  suppressContentEditableWarning
-                  onBlur={(e) => updateField({ mottoFooter: e.currentTarget.textContent || '' })}
-                  className={`font-bold tracking-widest text-center ${editableClass}`}
-                  style={{
-                    color: '#2b5490',
-                    fontFamily: 'Helvetica, Arial, sans-serif',
-                  }}
-                >
-                  {doc.mottoFooter}
+              {/* 5. RUNNING FOOTER (Optional Unit Motto - Page numbering is top-right per AFH 33-337) */}
+              {doc.mottoFooter && (
+                <div className="mt-4 pt-2 border-t-0 flex items-center justify-center text-[11px] shrink-0 select-none">
+                  <div
+                    contentEditable={isEditMode}
+                    suppressContentEditableWarning
+                    onBlur={(e) => updateField({ mottoFooter: e.currentTarget.textContent || '' })}
+                    className={`font-bold tracking-widest text-center ${editableClass}`}
+                    style={{
+                      color: '#2b5490',
+                      fontFamily: 'Helvetica, Arial, sans-serif',
+                    }}
+                  >
+                    {doc.mottoFooter}
+                  </div>
                 </div>
-                <div
-                  className="w-24 text-right text-[#555555] font-serif text-[12px]"
-                  style={{ fontFamily: '"Times New Roman", Times, serif' }}
-                >
-                  Page {page.pageNumber} of {page.totalPages}
-                </div>
-              </div>
+              )}
             </div>
           ))}
         </div>

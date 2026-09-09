@@ -214,9 +214,65 @@ export function paginateMFRDocument(doc: MFRDocument): MFRPageData[] {
     });
   });
 
-  const totalPages = pages.length;
+  // 3. AFH 33-337 Orphan Signature Prevention:
+  // "Do not place the signature element on a continuation page by itself. Type at least two lines of text on each continuation page."
+  if (pages.length > 1) {
+    const lastPage = pages[pages.length - 1];
+    const prevPage = pages[pages.length - 2];
 
-  return pages.map((page, pNum) => ({
+    // If the last page has no text items, pull content from previous page
+    if (lastPage.items.length === 0 && prevPage.items.length > 0) {
+      const lastItemOfPrev = prevPage.items[prevPage.items.length - 1];
+      if (lastItemOfPrev.subparagraphs && lastItemOfPrev.subparagraphs.length > 1) {
+        const poppedSub = lastItemOfPrev.subparagraphs.pop()!;
+        lastPage.items.push({
+          originalIndex: lastItemOfPrev.originalIndex,
+          id: lastItemOfPrev.id,
+          title: lastItemOfPrev.title,
+          text: '',
+          subparagraphs: [poppedSub],
+          isContinuation: true,
+        });
+      } else if (prevPage.items.length > 1) {
+        const poppedPara = prevPage.items.pop()!;
+        lastPage.items.push(poppedPara);
+      }
+    }
+  }
+
+  // If the last page has text but the signature block overflows its capacity, spill over with at least 2 lines of text
+  const lastPageIdx = pages.length - 1;
+  const lastPageCap = lastPageIdx === 0 ? PAGE_1_CAPACITY : CONTINUATION_PAGE_CAPACITY;
+  if (pages[lastPageIdx].currentLines + signatureCost > lastPageCap && pages[lastPageIdx].items.length > 0) {
+    const currLastPage = pages[lastPageIdx];
+    const lastItem = currLastPage.items[currLastPage.items.length - 1];
+    let movedItem: PageParagraphItem | null = null;
+
+    if (lastItem.subparagraphs && lastItem.subparagraphs.length > 1) {
+      const poppedSub = lastItem.subparagraphs.pop()!;
+      movedItem = {
+        originalIndex: lastItem.originalIndex,
+        id: lastItem.id,
+        title: lastItem.title,
+        text: '',
+        subparagraphs: [poppedSub],
+        isContinuation: true,
+      };
+    } else if (currLastPage.items.length > 1) {
+      movedItem = currLastPage.items.pop()!;
+    }
+
+    if (movedItem) {
+      pages.push({ items: [movedItem], currentLines: 3 });
+    }
+  }
+
+  // Filter out any accidentally empty pages
+  const validPages = pages.filter((p) => p.items.length > 0);
+  const finalPages = validPages.length > 0 ? validPages : pages;
+  const totalPages = finalPages.length;
+
+  return finalPages.map((page, pNum) => ({
     pageNumber: pNum + 1,
     totalPages,
     isFirstPage: pNum === 0,

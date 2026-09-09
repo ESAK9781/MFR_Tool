@@ -3,18 +3,41 @@ import { formatCacName, getDoDCacTimestamp } from '../../utils/formatters';
 import { groupSignersIntoRows } from '../../utils/pagination';
 
 export function formatDocAsPlainText(doc: MFRDocument): string {
+  const isOfficialMemo =
+    doc.memoType === 'official' ||
+    (Boolean(doc.fromOffice) && !doc.memoFor?.includes('RECORD'));
+
   let text = '';
-  text += `${doc.orgTitle}\n`;
-  text += `${doc.unitLine1}\n`;
-  text += `${doc.unitLine2}\n\n`;
-  text += `${doc.dateStr}\n\n`;
-  text += `${doc.memoFor || 'MEMORANDUM FOR RECORD'}\n\n`;
-  text += `FROM:  ${doc.fromOffice}\n`;
-  text += `SUBJECT:  ${doc.subject}\n`;
-  if (doc.references && doc.references.length > 0) {
-    text += `References:  ${doc.references.join(', ')}\n`;
-  }
+  if (doc.orgTitle) text += `${doc.orgTitle}\n`;
+  if (doc.unitLine1) text += `${doc.unitLine1}\n`;
+  if (doc.unitLine2) text += `${doc.unitLine2}\n`;
   text += '\n';
+
+  text += `${doc.dateStr}\n\n`;
+  text += `${doc.memoFor || (isOfficialMemo ? 'MEMORANDUM FOR ' : 'MEMORANDUM FOR RECORD')}\n\n`;
+
+  if (isOfficialMemo) {
+    text += `FROM:  ${doc.fromOffice}\n\n`;
+  }
+
+  text += `SUBJECT:  ${doc.subject}\n\n`;
+
+  if (doc.references && doc.references.length > 0) {
+    if (doc.references.length === 1) {
+      text += `References:  (a) ${doc.references[0]}\n\n`;
+    } else {
+      text += 'References:  ';
+      doc.references.forEach((ref, idx) => {
+        const letter = String.fromCharCode(97 + idx);
+        if (idx === 0) {
+          text += `(${letter}) ${ref}\n`;
+        } else {
+          text += `             (${letter}) ${ref}\n`;
+        }
+      });
+      text += '\n';
+    }
+  }
 
   doc.paragraphs.forEach((p) => {
     const numPrefix = doc.paragraphs.length > 1 ? `${p.id} ` : '';
@@ -80,7 +103,9 @@ export function formatDocAsPlainText(doc: MFRDocument): string {
     }
   });
 
-  text += `\n${doc.mottoFooter}\n`;
+  if (doc.mottoFooter) {
+    text += `\n${doc.mottoFooter}\n`;
+  }
   return text;
 }
 

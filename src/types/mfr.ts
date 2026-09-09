@@ -39,6 +39,7 @@ export interface MFRDocument {
   rightSealUrl: string | null;
   fromOffice: string; // e.g. "HQ USAF/A1"
   memoFor: string; // e.g. "MEMORANDUM FOR RECORD"
+  memoType?: 'mfr' | 'official'; // 'mfr' (no FROM line per AFH 33-337) or 'official' (MEMORANDUM FOR + FROM)
   subject: string; // e.g. "Standard Operational Policy"
   references: string[]; // e.g. ["AFH 33-337", "DAFI 33-360"]
   paragraphs: ParagraphBlock[];
