@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
+import { NewVersionBanner } from './components/NewVersionBanner';
 import { EditorPanel, EditorTab } from './components/EditorPanel';
 import { DocumentPreview } from './components/DocumentPreview';
 import { ApiSettingsModal } from './components/ApiSettingsModal';
@@ -186,6 +187,9 @@ export function App() {
         onChange={handleFileImport}
         className="hidden"
       />
+
+      {/* Moved-to-new-version notice */}
+      <NewVersionBanner />
 
       {/* Header */}
       <Header

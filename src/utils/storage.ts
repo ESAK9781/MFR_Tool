@@ -315,7 +315,7 @@ export function clearAllAICredentials(): void {
 }
 
 /**
- * Completely clears all persistent data: localStorage, sessionStorage, and all cookies.
+ * Clears all of this tool's persistent data: its localStorage/sessionStorage keys and cookies.
  */
 export function clearAllPersistentData(): void {
   try {
@@ -328,8 +328,13 @@ export function clearAllPersistentData(): void {
     localStorage.removeItem(STORAGE_KEYS.CURRENT_DOC);
     localStorage.removeItem(STORAGE_KEYS.ROUGH_DRAFT);
     localStorage.removeItem(STORAGE_KEYS.CUSTOM_INSTRUCTIONS);
-    localStorage.clear();
-    sessionStorage.clear();
+    // The new MFR Studio (esak9781.github.io/mfr-studio) shares this origin's storage under
+    // `mfr.` keys, so only this tool's own `mfr_` keys are removed.
+    for (const store of [localStorage, sessionStorage]) {
+      Object.keys(store)
+        .filter((key) => key.startsWith('mfr_'))
+        .forEach((key) => store.removeItem(key));
+    }
     clearAllCookies();
   } catch (e) {
     console.error('Failed to clear persistent data', e);
